@@ -15,7 +15,7 @@ export const content = {
       bodyClaude: 'Claude Code',
       bodyMid: '. Since\u00a0',
       bodyEdrone: 'edrone',
-      bodyEnd: ' had no PMs, I also took on that role, so I covered the product from vision to launch.',
+      bodyEnd: ' had no PMs, I also took on that role, so I covered the product from vision to launch. Over my 3.5 years there, the product drove ARR from $444k to $1.1M.',
       contactLead: 'Email me at ',
       contactOr: ' or call ',
       contactBridge: '. ',
