@@ -444,6 +444,108 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: 'newsletters',
+    title: 'Newsletters',
+    card: {
+      text: 'Redesigned newsletters so stores could send them on their own, growing that from [[5% to 73%]] and cutting the wait for the first one from [[14 to 2 days]]',
+    },
+    // Placeholders until Olaf supplies the real screens.
+    coverImage: '/images/nl-cover.png',
+    thumbnailImage: '/images/nl-cover.png',
+    sections: [
+      {
+        badge: 'Context',
+        blocks: [
+          {
+            kind: 'text',
+            content: 'edrone is a marketing automation platform for online stores. It sends automated emails and newsletters that bring shoppers back to buy, for example after they leave a full cart or to nudge them towards their next order.',
+          },
+        ],
+      },
+      {
+        badge: 'Problem',
+        blocks: [
+          {
+            kind: 'text',
+            content: 'Stores bought edrone to send emails and mostly did it with automations. Newsletters can bring as much value again, but **only 5% of stores sent them on their own**. The rest asked Support, who built each newsletter for them.',
+          },
+          {
+            kind: 'text',
+            content: 'Newsletters were split into 5 separate features, from static and dynamic to category and A/B, which differed in where the products came from and who got the email. A new store waited **14 days on average** for its first newsletter, and Support\'s workload grew with every new customer.',
+          },
+        ],
+      },
+      {
+        badge: 'Research',
+        blocks: [
+          {
+            kind: 'text',
+            content: 'To learn how stores think about a newsletter, I went four ways:',
+          },
+          {
+            kind: 'list',
+            items: [
+              'Ran **6 user interviews** on what stores come with, where they start and in what order they think it through',
+              'Ran a **UX audit** of the 5 existing features',
+              'Checked **usage data** in **{{tableau|Tableau}}** to see which options stores and Support actually used',
+              'Reviewed how **competitors** build newsletters',
+            ],
+          },
+        ],
+      },
+      {
+        badge: 'Solution',
+        blocks: [
+          {
+            kind: 'text',
+            content: 'The interviews showed that stores think about a newsletter in the same order, first what it is and why, then who gets it, and only then the details. I turned the 5 features into one **Newsletter** section with a step-by-step flow:',
+          },
+          {
+            kind: 'list',
+            items: [
+              '**Content first**, because stores start from what they want to send and why.',
+              '**Products picked in the email builder**, so choosing them by hand or from browsing history is one option, not two features.',
+              '**Audience as its own step**, cut down to the segments stores and Support actually used.',
+              '**A/B testing dropped**, since under 2% of stores used it.',
+            ],
+          },
+          {
+            kind: 'text',
+            content: 'The section opens on a dashboard with every newsletter and its results, because stores told me they need them to report upward and improve the next send.',
+          },
+          {
+            kind: 'text',
+            content: 'Most importantly, **it is one feature instead of five**, built around how stores work rather than how many options the product has.',
+          },
+          {
+            kind: 'text',
+            content: 'With 2 frontend and 2 backend developers, we shipped it in **3 weeks**.',
+          },
+          {
+            kind: 'demo-row',
+            demos: [
+              { src: '/images/nl-dashboard.png', alt: 'The Newsletter dashboard', width: 1920, height: 1080 },
+              { src: '/images/nl-flow.png', alt: 'Creating a new newsletter step by step', width: 1920, height: 1080 },
+              { src: '/images/nl-results.png', alt: 'The results of a sent newsletter', width: 1920, height: 1080 },
+            ],
+          },
+        ],
+      },
+    ],
+    results: {
+      summary: 'Within 3 weeks, **78% of stores** were sending newsletters on their own, while the old features were still available, and over the following year most kept sending every month. Support stopped building newsletters for customers, so it could serve a growing base without growing itself. More sends could mean more revenue for stores and a reason to stay longer, and it was edrone\'s first step towards the self-serve product that later became freemium.',
+      northStar: {
+        label: 'SENDING ON THEIR OWN',
+        value: '73%',
+        badge: 'from 5%, at least monthly',
+      },
+      metrics: [
+        { value: '2 days', label: 'TO FIRST NEWSLETTER', badge: 'from 14' },
+      ],
+    },
+    reflections: [],
+  },
+  {
     slug: 'plo-genius',
     title: 'PLO Genius',
     card: {
