@@ -211,6 +211,29 @@ h1{font-size:36px;font-weight:500;letter-spacing:-.4px;line-height:44px}
 .dtabs div{padding:10px 12px;font-size:15px;color:var(--body);border-bottom:2px solid transparent;margin-bottom:-1px}
 .dtabs div.on{color:var(--ink);border-color:var(--ink)}
 .drawer .kpis3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.inbox{padding:0;top:20px}
+.irow{display:flex;align-items:center;gap:14px;height:52px;padding:0 18px;font-size:14px;border-bottom:1px solid var(--border);background:#fff}
+.irow .ck{width:16px;height:16px;border:1.5px solid #C7C7C7;border-radius:2px;flex:none}
+.irow svg{width:17px;height:17px;color:#B5B5B5;flex:none}
+.irow .snd{font-weight:600;width:110px;flex:none}
+.irow .isub{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.irow .isub b{font-weight:600}
+.irow .isub span{color:var(--body)}
+.irow .tm{font-weight:600;font-size:13px}
+.inbox .body{margin:0;padding-top:24px}
+.mfoot{background:#F4F1EC;text-align:center;color:#6b6259;margin-top:20px}
+.blk.ok{border-color:#A8E4BF}
+.okc{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--mintInk);background:var(--mint);border-radius:3px;padding:2px 7px}
+.okc svg{width:13px;height:13px;stroke-width:2.4}
+.blk .rt{margin-left:auto;display:flex;align-items:center;gap:12px}
+.ab{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-left:36px}
+.ab span{font-size:13px;color:var(--body);background:var(--surface);border:1px solid #EDEDED;border-radius:3px;padding:2px 8px}
+.segtabs{display:flex;background:var(--grey);border-radius:3px;padding:3px}
+.segtabs div{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:38px;font-size:15px;color:var(--body);border-radius:3px}
+.segtabs div.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.segtabs svg{width:17px;height:17px}
+.aud{border:1px solid var(--border);border-radius:3px;padding:20px;margin-top:16px}
+.aud .big{font-size:40px;font-weight:500;letter-spacing:-.5px;line-height:1}
 </style></head><body>
 
 <template id="chrome">
@@ -249,7 +272,7 @@ h1{font-size:36px;font-weight:500;letter-spacing:-.4px;line-height:44px}
 
 <!-- 2. TEMPLATE -->
 <div class="screen" id="template"><div class="card">
-  <div class="wh" data-step="0" data-primary="Next"></div>
+  <div class="wh" data-step="0" data-primary="Continue"></div>
   <div class="split">
     <div class="preview"><div class="devices-slot"></div><div class="inbox-slot"></div></div>
     <div class="side">
@@ -261,7 +284,7 @@ h1{font-size:36px;font-weight:500;letter-spacing:-.4px;line-height:44px}
 
 <!-- 3. DESIGN (full screen, no app chrome) -->
 <div class="screen full" id="design"><div class="card">
-  <div class="wh" data-step="1" data-primary="Next"></div>
+  <div class="wh" data-step="1" data-primary="Continue"></div>
   <div class="bt">
     <div class="canvas"><div class="devices-slot"></div>
       <div style="position:absolute;left:50%;top:30px;transform:translateX(-50%);width:680px;box-shadow:0 1px 3px rgba(0,0,0,.06)" class="mail-slot" data-w="680" data-sel="1"></div>
@@ -293,36 +316,32 @@ h1{font-size:36px;font-weight:500;letter-spacing:-.4px;line-height:44px}
 
 <!-- 4. AUDIENCE -->
 <div class="screen" id="audience"><div class="card">
-  <div class="wh" data-step="2" data-primary="Next"></div>
+  <div class="wh" data-step="2" data-primary="Continue"></div>
   <div class="split">
     <div class="preview"><div class="devices-slot"></div><div class="inbox-slot"></div></div>
     <div class="side">
       <div class="sect">Who gets it</div>
-      <div class="modes">
-        <div class="on"><span class="ic-tile"><i data-lucide="users"></i></span><span>All contacts<small>Your whole base</small></span></div>
-        <div><span class="ic-tile"><i data-lucide="filter"></i></span><span>Segment<small>Saved or new</small></span></div>
-        <div><span class="ic-tile"><i data-lucide="file-up"></i></span><span>Import file<small>CSV or XLSX</small></span></div>
-      </div>
-      <div class="sendto">
-        <div class="ic-tile"><i data-lucide="users"></i></div>
-        <div style="font-size:20px;font-weight:500;margin-top:16px">Send to</div>
-        <div class="row" style="justify-content:center;gap:12px;margin-top:14px;font-size:16px">
+      <div class="segtabs"><div class="on"><i data-lucide="users"></i>All contacts</div><div><i data-lucide="filter"></i>Segment</div><div><i data-lucide="file-up"></i>Import file</div></div>
+      <div class="aud">
+        <div class="label" style="color:var(--body)">Send to</div>
+        <div class="row" style="gap:10px;font-size:16px">
           <span class="sel2"><i data-lucide="zap" style="color:#24A850;fill:#24A850"></i>Engaged<i data-lucide="chevrons-up-down" style="color:var(--body)"></i></span>and
           <span class="sel2"><span style="width:10px;height:10px;border-radius:5px;background:#24A850"></span>Subscribed<i data-lucide="chevrons-up-down" style="color:var(--body)"></i></span>
         </div>
-        <div style="font-size:15px;color:var(--body);margin-top:18px">reaching</div>
-        <div style="font-size:30px;font-weight:500;margin-top:2px;letter-spacing:-.3px">154 298</div>
-        <div style="font-size:14px;color:var(--body)">contacts</div>
+        <div style="border-top:1px solid #EFEFEF;margin:20px 0 16px"></div>
+        <div class="row" style="justify-content:space-between;align-items:flex-end">
+          <div><div class="big">154 298</div><div style="font-size:14px;color:var(--body);margin-top:6px">contacts</div></div>
+          <div class="row" style="gap:6px;font-size:14px;color:var(--mintInk)"><i data-lucide="circle-check" style="width:16px;height:16px;color:var(--mintMark)"></i>Engaged contacts keep you out of spam</div>
+        </div>
       </div>
-      <div class="note ok" style="margin-top:12px"><i data-lucide="circle-check"></i><div><b style="font-weight:600">Sending to engaged contacts, smart move.</b> More opens, and a lower risk of landing in spam.</div></div>
-      <div class="opt on" style="margin-top:12px;align-items:center"><div class="toggle on"></div><div><div class="t">Win back inactive contacts</div><div class="d">Adds 10% of contacts who have not opened anything in 90 days, so they get a chance to come back.</div></div><div class="cnt">+812<small>contacts</small></div></div>
+      <div class="opt" style="margin-top:12px;align-items:center"><div class="toggle on"></div><div><div class="t">Win back inactive contacts</div><div class="d">Adds 10% of those who did not open in 90 days</div></div><div class="cnt">+812</div></div>
     </div>
   </div>
 </div></div>
 
 <!-- 5. DETAILS -->
 <div class="screen" id="details"><div class="card">
-  <div class="wh" data-step="3" data-primary="Next"></div>
+  <div class="wh" data-step="3" data-primary="Continue"></div>
   <div class="split">
     <div class="preview"><div class="devices-slot"></div><div class="inbox-slot"></div></div>
     <div class="side" id="detailside"></div>
@@ -331,7 +350,7 @@ h1{font-size:36px;font-weight:500;letter-spacing:-.4px;line-height:44px}
 
 <!-- 5b. DETAILS, subject drawer open -->
 <div class="screen" id="subject"><div class="card">
-  <div class="wh" data-step="3" data-primary="Next"></div>
+  <div class="wh" data-step="3" data-primary="Continue"></div>
   <div class="split">
     <div class="preview"><div class="devices-slot"></div><div class="inbox-slot"></div></div>
     <div class="side" id="detailside2"></div>
@@ -369,7 +388,6 @@ h1{font-size:36px;font-weight:500;letter-spacing:-.4px;line-height:44px}
       <div class="check"><div class="ic"><i data-lucide="check"></i></div><div><div class="k">Subject and preheader, A/B tested</div><div class="v">A: ❄️ <span class="tagc">First name</span>, winter sale is here: -20% on gold ✨<br>B: ⏳ <span class="tagc">First name</span>, your -20% on gold ends Sunday</div></div><div class="e">Edit</div></div>
       <div class="check"><div class="ic"><i data-lucide="check"></i></div><div><div class="k">Sender</div><div class="v">ANIA KRUK &lt;newsletter@aniakruk.pl&gt;</div></div><div class="e">Edit</div></div>
       <div class="check"><div class="ic"><i data-lucide="check"></i></div><div><div class="k">When</div><div class="v">12 Dec at 18:00</div></div><div class="e">Edit</div></div>
-      <div class="check"><div class="ic"><i data-lucide="check"></i></div><div><div class="k">Discount code and tracking</div><div class="v">WINTER20, unique for every contact, Google Analytics tags on</div></div><div class="e">Edit</div></div>
       <div class="check" style="border:0"><div class="ic"><i data-lucide="check"></i></div><div><div class="k">Links and images</div><div class="v">All 14 links work, every image has alt text</div></div></div>
     </div>
   </div>
@@ -423,10 +441,14 @@ function mail(w,sel){
    <div class="${sel?'sel':''}" style="margin:${18*s}px ${sel?14:0}px 0">${sel?'<div class="tag"><i data-lucide="tag"></i>Products</div><div class="tools"><i data-lucide="arrow-up"></i><i data-lucide="arrow-down"></i><i data-lucide="copy"></i><i data-lucide="trash-2"></i></div>':''}
     <div style="text-align:center;font-size:${13*s}px;font-weight:600;letter-spacing:1px;padding-top:${10*s}px">PICKED FOR YOU</div>
     <div class="prods">${prod('8% 70%','Gold hoop earrings','189 zł')}${prod('50% 40%','Medallion necklace','349 zł')}${prod('94% 55%','Silver hoops','169 zł')}</div>
+   </div>
+   <div class="mfoot" style="padding:${22*s}px ${30*s}px ${40*s}px;font-size:${10*s}px;line-height:1.6">
+    <div style="display:flex;justify-content:center;gap:${30*s}px;letter-spacing:1px;font-size:${10*s}px;color:#2b2622">FREE DELIVERY FROM 200 ZŁ<span>30 DAYS TO RETURN</span><span>GIFT WRAPPING</span></div>
+    <div style="margin-top:${16*s}px">You are getting this because you subscribed at aniakruk.pl.<br>ANIA KRUK, ul. Krupnicza 12, 31-123 Kraków, Poland</div>
+    <div style="margin-top:${8*s}px;text-decoration:underline">Unsubscribe · Manage preferences</div>
    </div></div>`;
 }
-const inbox=()=>`<div class="inbox"><div class="subj"><span>❄️ Anna, winter sale is here: -20% on gold ✨</span><span class="row" style="gap:12px;color:#8a8a8a"><i data-lucide="star"></i><i data-lucide="reply"></i><i data-lucide="ellipsis"></i></span></div>
- <div class="from"><div class="av"><span class="ak" style="width:22px;height:15px;color:#fff"></span></div><div>ANIA KRUK <span style="color:var(--body)">&lt;newsletter@aniakruk.pl&gt;</span><small>to me · Only until Sunday 🎁 on everything you loved this season</small></div></div>
+const inbox=()=>`<div class="inbox"><div class="irow"><span class="ck"></span><i data-lucide="star"></i><span class="snd">ANIA KRUK</span><span class="isub"><b>❄️ Anna, winter sale is here: -20% on gold ✨</b><span> – Only until Sunday 🎁 on everything you loved this season</span></span><span class="tm">18:00</span></div>
  <div class="body">${mail(560)}</div></div>`;
 document.querySelectorAll('.inbox-slot').forEach(e=>e.outerHTML=inbox());
 document.querySelectorAll('.mail-slot').forEach(e=>e.innerHTML=mail(+e.dataset.w,!!e.dataset.sel));
@@ -436,22 +458,21 @@ const STEPS=['Template','Design','Audience','Details','Summary'];
 document.querySelectorAll('.wh').forEach(e=>{
   const at=+e.dataset.step;
   const steps=STEPS.map((s,i)=>`<div class="s ${i<at?'done':i===at?'on':''}"><span class="n">${i<at?'<i data-lucide="check"></i>':i+1}</span>${s}</div>`).join('<span class="sep">/</span>');
-  e.innerHTML=`<div class="camp"><div class="crumb"><i data-lucide="arrow-left"></i>Newsletter</div><div class="nm">Winter sale is here<i data-lucide="pencil"></i><span class="saved"><i data-lucide="cloud-check"></i>Saved</span></div></div>
+  e.innerHTML=`<div class="camp"><div class="crumb"><i data-lucide="arrow-left"></i>Newsletter</div><div class="nm">Winter sale is here<i data-lucide="pencil"></i></div></div>
    <div class="steps">${steps}</div>
-   <div class="acts"><div class="btn"><i data-lucide="send"></i>Send test</div><span class="vsep"></span>${at?'<div class="btn"><i data-lucide="arrow-left"></i>Back</div>':'<div class="btn ghost">Cancel</div>'}<div class="btn primary">${e.dataset.icon?`<i data-lucide="${e.dataset.icon}"></i>`:''}${e.dataset.primary}${e.dataset.icon?'':' <i data-lucide="arrow-right"></i>'}</div></div>`;
+   <div class="acts"><div class="btn"><i data-lucide="send"></i>Send test</div><div class="btn primary">${e.dataset.icon?`<i data-lucide="${e.dataset.icon}"></i>`:''}${e.dataset.primary}${e.dataset.icon?'':' <i data-lucide="arrow-right"></i>'}</div></div>`;
 });
 // details: every setting is its own block; a block with few options edits in place, the rest open a drawer
+const ok='<span class="okc"><i data-lucide="check"></i>Complete</span>';
 const details=`<div class="sect">Details</div>
-  <div class="blk click"><span class="ic-tile"><i data-lucide="at-sign"></i></span><div><div class="k">Sender</div><div class="v">ANIA KRUK &lt;newsletter@aniakruk.pl&gt;</div></div><i data-lucide="chevron-right" class="chev"></i></div>
-  <div class="blk"><div class="bh"><div class="row" style="gap:16px"><span class="ic-tile"><i data-lucide="mail-open"></i></span><div><div class="bt2">Subject and preheader</div><div class="k" style="margin-top:2px">What contacts see in their inbox</div></div></div><div class="row" style="gap:10px"><span class="chip blue"><i data-lucide="split"></i>A/B test on</span><i data-lucide="chevron-right" style="color:var(--body)"></i></div></div>
+  <div class="blk click ok"><span class="ic-tile"><i data-lucide="at-sign"></i></span><div><div class="k">Sender</div><div class="v">ANIA KRUK &lt;newsletter@aniakruk.pl&gt;</div></div><div class="rt">${ok}<i data-lucide="chevron-right" style="color:var(--body)"></i></div></div>
+  <div class="blk ok"><div class="bh"><div class="row" style="gap:16px"><span class="ic-tile"><i data-lucide="mail-open"></i></span><div class="bt2">Subject and preheader</div></div><div class="rt"><span class="chip blue"><i data-lucide="split"></i>A/B test</span>${ok}<i data-lucide="chevron-right" style="color:var(--body)"></i></div></div>
     <div class="var"><span class="vl">A</span><div><div class="s1">❄️ <span class="tagc">First name</span>, winter sale is here: -20% on gold ✨</div><div class="s2">Only until Sunday 🎁 on everything you loved this season</div></div></div>
     <div class="var"><span class="vl b">B</span><div><div class="s1">⏳ <span class="tagc">First name</span>, your -20% on gold ends Sunday</div><div class="s2">Your favourites are still waiting 💛 Free delivery today</div></div></div>
+    <div class="ab"><span>A to 10%</span><span>B to 10%</span><span>Winner by opens after 1 h goes to 80%</span></div>
   </div>
-  <div class="blk"><div class="row" style="gap:16px;margin-bottom:14px"><span class="ic-tile"><i data-lucide="calendar-clock"></i></span><div><div class="bt2">When</div><div class="k" style="margin-top:2px">Best results between 18:00 and 20:00</div></div></div>
-    <div class="row" style="gap:8px"><div class="seg" style="flex:0 0 300px"><div><i data-lucide="send"></i>Now</div><div class="on"><i data-lucide="calendar-clock"></i>Schedule</div></div><div class="field" style="flex:1"><i data-lucide="calendar"></i>12 Dec</div><div class="field" style="width:130px"><i data-lucide="clock"></i>18:00</div></div>
-  </div>
-  <div class="blk click"><span class="ic-tile"><i data-lucide="ticket-percent"></i></span><div><div class="k">Discount code</div><div class="v">WINTER20, unique for every contact</div></div><i data-lucide="chevron-right" class="chev"></i></div>
-  <div class="blk click"><span class="ic-tile"><i data-lucide="chart-no-axes-column"></i></span><div><div class="k">Tracking</div><div class="v">Google Analytics tags on every link</div></div><div class="toggle on" style="margin-left:auto"></div></div>`;
+  <div class="blk click ok"><span class="ic-tile"><i data-lucide="calendar-clock"></i></span><div><div class="k">When</div><div class="v">12 Dec at 18:00</div></div><div class="rt">${ok}<i data-lucide="chevron-right" style="color:var(--body)"></i></div></div>
+  <div class="blk click ok"><span class="ic-tile"><i data-lucide="users"></i></span><div><div class="k">Audience</div><div class="v">Engaged and subscribed, 155 110 contacts</div></div><div class="rt">${ok}<i data-lucide="chevron-right" style="color:var(--body)"></i></div></div>`;
 document.getElementById('detailside').innerHTML=details;
 document.getElementById('detailside2').innerHTML=details;
 // dashboard cards
