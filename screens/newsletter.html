@@ -348,7 +348,7 @@ h1{font-size:36px;font-weight:500;letter-spacing:-.4px;line-height:44px}
           <div class="row" style="gap:6px;font-size:14px;color:var(--mintInk)"><i data-lucide="circle-check" style="width:16px;height:16px;color:var(--mintMark)"></i>Engaged contacts keep you out of spam</div>
         </div>
       </div>
-      <div class="opt" style="margin-top:12px;align-items:center"><div class="toggle on"></div><div><div class="t">Win back inactive contacts</div><div class="d">Adds 10% of those who did not open in 90 days</div></div><div class="cnt">+812</div></div>
+      <div class="opt" style="margin-top:12px;align-items:center"><div class="toggle on"></div><div><div class="t row" style="gap:8px">Smart engage</div><div class="d">Adds a different 10% of inactive contacts each time, so they get a chance to come back</div></div><div class="cnt">+812</div></div>
     </div>
   </div>
 </div></div>
@@ -439,6 +439,7 @@ h1{font-size:36px;font-weight:500;letter-spacing:-.4px;line-height:44px}
       <div class="kpi"><div class="k">Opened</div><div class="v">38<span>.2</span>%</div><div class="d"><span class="chip mint"><i data-lucide="trending-up"></i>4%</span></div></div>
       <div class="kpi"><div class="k">Clicked</div><div class="v">6<span>.4</span>%</div><div class="d"><span class="chip mint"><i data-lucide="trending-up"></i>9%</span></div></div>
     </div>
+    <div class="kpi" style="margin-top:12px;display:flex;align-items:center;gap:12px"><i data-lucide="repeat" style="width:18px;height:18px;color:var(--mintMark)"></i><div style="font-size:15px">Smart resend to 95 860 non-openers, <b style="font-weight:600">+11 240 opens</b></div><span style="margin-left:auto;font-size:13px;color:var(--body)">13 Dec at 18:00</span></div>
     <div class="kpi" style="margin-top:12px;background:#F7FAFF;border:1px solid #CFE2FF">
       <div class="row" style="justify-content:space-between"><div class="k" style="color:var(--blueInk)">A/B test</div><span style="font-size:15px">⏳ B won · <b style="font-weight:600">+14% opens</b></span></div>
     </div>
@@ -491,7 +492,7 @@ ${o.incomplete?`  <div class="blk click todo"><span class="todoc"></span><div><d
     <div class="var"><span class="vl b">B</span><div><div class="s1">⏳ <span class="tagc">First name</span>, your -20% on gold ends Sunday</div><div class="s2">Your favourites are still waiting 💛 Free delivery today</div></div></div>
     </div>
   </div>
-`}  <div class="blk click ok">${ok}<div><div class="k">When</div><div class="v">${o.now?'Now':'12 Dec at 18:00 <span style="color:var(--body)">(in 3 days)</span>'}</div></div><i data-lucide="chevron-right" class="chev"></i></div>
+`}  <div class="blk click ok">${ok}<div><div class="k">When</div><div class="v">${o.now?'Now':'12 Dec at 18:00 <span style="color:var(--body)">(in 3 days)</span>'}</div><div class="row" style="gap:6px;margin-top:6px;font-size:14px;color:var(--body)"><i data-lucide="repeat" style="width:15px;height:15px;color:var(--mintMark)"></i>Smart resend to non-openers ${o.now?'24 h later':'on 13 Dec at 18:00'}</div></div><i data-lucide="chevron-right" class="chev"></i></div>
   <div class="blk click ok">${ok}<div><div class="k">Audience</div><div class="v"><span class="chip mint"><i data-lucide="zap"></i>Engaged</span> and <span class="chip mint"><span style="width:7px;height:7px;border-radius:4px;background:var(--mintMark)"></span>Subscribed</span>, <b style="font-weight:600">155 110</b> contacts</div></div><i data-lucide="chevron-right" class="chev"></i></div>`;
 document.getElementById('detailside').innerHTML=details();
 document.getElementById('detailside2').innerHTML=details();
