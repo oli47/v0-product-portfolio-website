@@ -158,9 +158,61 @@ h1{font-size:36px;font-weight:500;letter-spacing:-.4px;line-height:44px}
 .kpi .v{font-size:28px;margin-top:4px;letter-spacing:-.3px}
 .kpi .v span{color:var(--muted)}
 .kpi .d{margin-top:8px;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--body)}
+/* ---- v2 ---- */
+.wh{position:absolute;left:24px;right:24px;top:18px;height:48px;display:flex;align-items:center}
+.wh .camp{display:flex;flex-direction:column;justify-content:center}
+.wh .crumb{font-size:13px;color:var(--body);display:flex;align-items:center;gap:6px}
+.wh .crumb svg{width:14px;height:14px}
+.wh .nm{font-size:20px;font-weight:500;display:flex;align-items:center;gap:8px;margin-top:1px;letter-spacing:-.1px}
+.wh .nm svg{width:16px;height:16px;color:var(--muted)}
+.wh .saved{font-size:12px;color:var(--body);font-weight:400;display:flex;gap:4px;align-items:center}
+.wh .saved svg{width:13px;height:13px;color:var(--mintMark)}
+.wh .steps{position:absolute;left:50%;transform:translateX(-50%);margin:0;font-size:15px;gap:8px}
+.wh .acts{margin-left:auto;display:flex;align-items:center;gap:8px}
+.vsep{width:1px;height:28px;background:var(--border);margin:0 4px}
+.split{top:86px;bottom:20px;left:24px;right:24px}
+.screen.full .card{left:0;top:0;width:1920px;height:1080px;border:0}
+.bt{top:86px;bottom:20px;left:20px;right:20px}
+.scrim{position:absolute;inset:0;background:rgba(5,5,5,.36);z-index:5}
+.screen>.drawer{z-index:6;width:600px}
+.tagc{display:inline-flex;align-items:center;gap:4px;background:var(--blue);color:var(--blueInk);border-radius:3px;padding:1px 7px;font-size:14px;margin:0 1px}
+.tagc svg{width:12px;height:12px}
+.blk{border:1px solid var(--border);border-radius:3px;padding:16px 18px;margin-bottom:12px;background:#fff}
+.blk.click{display:flex;align-items:center;gap:16px}
+.blk .bh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.blk .bt2{font-size:16px;font-weight:500}
+.blk .k{font-size:14px;color:var(--body)}
+.blk .v{font-size:16px;margin-top:4px}
+.blk .chev{margin-left:auto;color:var(--body)}
+.ic-tile{width:40px;height:40px;border-radius:3px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex:none}
+.ic-tile svg{width:20px;height:20px}
+.var{display:flex;gap:12px;padding:10px 0}
+.var+.var{border-top:1px solid #EFEFEF}
+.var .vl{width:24px;height:24px;border-radius:3px;background:var(--grey);font-size:13px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.var .vl.b{background:var(--blue);color:var(--blueInk)}
+.var .s1{font-size:16px}
+.var .s2{font-size:14px;color:var(--body);margin-top:3px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.modes div{border:1px solid var(--border);border-radius:3px;padding:14px 16px;display:flex;gap:12px;align-items:center;font-size:16px}
+.modes div small{display:block;font-size:13px;color:var(--body);margin-top:2px}
+.modes div.on{border-color:var(--focus);background:#F7FAFF}
+.modes div.on .ic-tile{background:#fff;border-color:#CFE2FF;color:var(--focus)}
+.sendto{border:1px solid var(--border);border-radius:3px;background:var(--surface);padding:34px 20px 30px;text-align:center;margin-top:12px}
+.sendto .ic-tile{margin:0 auto;width:52px;height:52px;background:#fff}
+.sendto .ic-tile svg{width:24px;height:24px}
+.sel2{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);background:#fff;border-radius:3px;height:44px;padding:0 12px;font-size:16px}
+.sel2 svg{width:17px;height:17px}
+.fieldx{border:1px solid var(--border);border-radius:3px;min-height:44px;padding:10px 12px;font-size:15px;background:#fff;display:flex;align-items:center;flex-wrap:wrap;gap:2px;line-height:22px}
+.fieldx.focus{border-color:var(--focus);box-shadow:0 0 0 3px #E0EEFF}
+.minibtns{display:flex;gap:6px;margin-top:8px}
+.minibtns div{font-size:13px;color:var(--body);border:1px solid var(--border);border-radius:3px;padding:4px 8px;display:flex;gap:5px;align-items:center}
+.minibtns svg{width:14px;height:14px}
+.dtabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-top:18px}
+.dtabs div{padding:10px 12px;font-size:15px;color:var(--body);border-bottom:2px solid transparent;margin-bottom:-1px}
+.dtabs div.on{color:var(--ink);border-color:var(--ink)}
+.drawer .kpis3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
 </style></head><body>
 
-<!-- shared chrome is injected by JS into every screen -->
 <template id="chrome">
   <div class="top">
     <i data-lucide="panel-left" class="tog"></i>
@@ -182,8 +234,8 @@ h1{font-size:36px;font-weight:500;letter-spacing:-.4px;line-height:44px}
   <div class="avatar"></div>
 </template>
 
-<!-- ============ 1. DASHBOARD ============ -->
-<div class="screen" id="dashboard"><div class="card"><div class="pad">
+<!-- 1. DASHBOARD -->
+<div class="screen" id="dashboard"><div class="card"><div class="pad" id="dashpad">
   <div class="row" style="justify-content:space-between">
     <div class="row"><h1>Newsletter</h1><div class="howto">See how it works <i data-lucide="circle-help"></i></div></div>
     <div class="row" style="gap:8px"><div class="btn"><i data-lucide="chart-line"></i>Reports</div><div class="btn primary"><i data-lucide="plus"></i>New newsletter</div></div>
@@ -195,12 +247,11 @@ h1{font-size:36px;font-weight:500;letter-spacing:-.4px;line-height:44px}
   <div class="grid4" id="cards"></div>
 </div></div></div>
 
-<!-- ============ 2. TEMPLATE ============ -->
+<!-- 2. TEMPLATE -->
 <div class="screen" id="template"><div class="card">
-  <div class="pad"><div class="wiz-head"><h1>New newsletter</h1><div class="row" style="gap:8px"><div class="btn ghost">Cancel</div><div class="btn primary">Next <i data-lucide="arrow-right"></i></div></div></div>
-  <div class="steps" data-step="0"></div></div>
+  <div class="wh" data-step="0" data-primary="Next"></div>
   <div class="split">
-    <div class="preview"><div class="devices-slot"></div><div class="inbox-slot" data-mail="sale"></div></div>
+    <div class="preview"><div class="devices-slot"></div><div class="inbox-slot"></div></div>
     <div class="side">
       <div class="row" style="justify-content:space-between"><div class="sect" style="margin:0">Choose a template</div><div class="tabs"><div class="on">Your brand <b>6</b></div><div>Basic <b>12</b></div><div>Seasonal <b>9</b></div></div></div>
       <div id="tpls" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px"></div>
@@ -208,13 +259,12 @@ h1{font-size:36px;font-weight:500;letter-spacing:-.4px;line-height:44px}
   </div>
 </div></div>
 
-<!-- ============ 3. DESIGN ============ -->
-<div class="screen" id="design"><div class="card">
-  <div class="pad"><div class="wiz-head"><h1>New newsletter</h1><div class="row" style="gap:8px"><div class="btn ghost">Cancel</div><div class="btn"><i data-lucide="arrow-left"></i>Back</div><div class="btn primary">Next <i data-lucide="arrow-right"></i></div></div></div>
-  <div class="steps" data-step="1"></div></div>
+<!-- 3. DESIGN (full screen, no app chrome) -->
+<div class="screen full" id="design"><div class="card">
+  <div class="wh" data-step="1" data-primary="Next"></div>
   <div class="bt">
     <div class="canvas"><div class="devices-slot"></div>
-      <div style="position:absolute;left:50%;top:30px;transform:translateX(-50%);width:640px;box-shadow:0 1px 3px rgba(0,0,0,.06)" class="mail-slot" data-mail="sale" data-w="640" data-sel="1"></div>
+      <div style="position:absolute;left:50%;top:30px;transform:translateX(-50%);width:680px;box-shadow:0 1px 3px rgba(0,0,0,.06)" class="mail-slot" data-w="680" data-sel="1"></div>
     </div>
     <div class="tabsv">
       <div class="on"><i data-lucide="shapes"></i>Content</div><div><i data-lucide="layout-template"></i>Blocks</div><div><i data-lucide="panels-top-left"></i>Body</div><div><i data-lucide="images"></i>Images</div><div><i data-lucide="cloud-upload"></i>Uploads</div>
@@ -241,146 +291,190 @@ h1{font-size:36px;font-weight:500;letter-spacing:-.4px;line-height:44px}
   </div>
 </div></div>
 
-<!-- ============ 4. AUDIENCE ============ -->
+<!-- 4. AUDIENCE -->
 <div class="screen" id="audience"><div class="card">
-  <div class="pad"><div class="wiz-head"><h1>New newsletter</h1><div class="row" style="gap:8px"><div class="btn ghost">Cancel</div><div class="btn"><i data-lucide="arrow-left"></i>Back</div><div class="btn primary">Next <i data-lucide="arrow-right"></i></div></div></div>
-  <div class="steps" data-step="2"></div></div>
+  <div class="wh" data-step="2" data-primary="Next"></div>
   <div class="split">
-    <div class="preview"><div class="devices-slot"></div><div class="inbox-slot" data-mail="sale"></div></div>
+    <div class="preview"><div class="devices-slot"></div><div class="inbox-slot"></div></div>
     <div class="side">
       <div class="sect">Who gets it</div>
-      <div class="opt on"><div class="radio"></div><div><div class="t">Engaged subscribers</div><div class="d">Opened or clicked in the last 90 days</div></div><div class="cnt">154 298<small>contacts</small></div></div>
-      <div class="opt"><div class="radio"></div><div><div class="t">All subscribers</div><div class="d">Everyone with marketing consent</div></div><div class="cnt">162 400<small>contacts</small></div></div>
-      <div class="opt"><div class="radio"></div><div><div class="t">Customers</div><div class="d">Bought at least once</div></div><div class="cnt">38 912<small>contacts</small></div></div>
-      <div class="opt"><div class="radio"></div><div><div class="t">Interested in a category</div><div class="d">Viewed or bought from it in the last 60 days</div></div><div class="cnt" style="color:var(--body)"><i data-lucide="chevron-down"></i></div></div>
-      <div class="opt"><div class="radio"></div><div><div class="t">Not bought in a while</div><div class="d">No order in the last 120 days</div></div><div class="cnt">21 406<small>contacts</small></div></div>
-      <div class="note ok" style="margin-top:18px"><i data-lucide="circle-check"></i><div><b style="font-weight:600">Sending to engaged contacts, smart move.</b> More opens, and a lower risk of landing in spam.</div></div>
+      <div class="modes">
+        <div class="on"><span class="ic-tile"><i data-lucide="users"></i></span><span>All contacts<small>Your whole base</small></span></div>
+        <div><span class="ic-tile"><i data-lucide="filter"></i></span><span>Segment<small>Saved or new</small></span></div>
+        <div><span class="ic-tile"><i data-lucide="file-up"></i></span><span>Import file<small>CSV or XLSX</small></span></div>
+      </div>
+      <div class="sendto">
+        <div class="ic-tile"><i data-lucide="users"></i></div>
+        <div style="font-size:20px;font-weight:500;margin-top:16px">Send to</div>
+        <div class="row" style="justify-content:center;gap:12px;margin-top:14px;font-size:16px">
+          <span class="sel2"><i data-lucide="zap" style="color:#24A850;fill:#24A850"></i>Engaged<i data-lucide="chevrons-up-down" style="color:var(--body)"></i></span>and
+          <span class="sel2"><span style="width:10px;height:10px;border-radius:5px;background:#24A850"></span>Subscribed<i data-lucide="chevrons-up-down" style="color:var(--body)"></i></span>
+        </div>
+        <div style="font-size:15px;color:var(--body);margin-top:18px">reaching</div>
+        <div style="font-size:30px;font-weight:500;margin-top:2px;letter-spacing:-.3px">154 298</div>
+        <div style="font-size:14px;color:var(--body)">contacts</div>
+      </div>
+      <div class="note ok" style="margin-top:12px"><i data-lucide="circle-check"></i><div><b style="font-weight:600">Sending to engaged contacts, smart move.</b> More opens, and a lower risk of landing in spam.</div></div>
+      <div class="opt on" style="margin-top:12px;align-items:center"><div class="toggle on"></div><div><div class="t">Win back inactive contacts</div><div class="d">Adds 10% of contacts who have not opened anything in 90 days, so they get a chance to come back.</div></div><div class="cnt">+812<small>contacts</small></div></div>
     </div>
   </div>
 </div></div>
 
-<!-- ============ 5. DETAILS ============ -->
+<!-- 5. DETAILS -->
 <div class="screen" id="details"><div class="card">
-  <div class="pad"><div class="wiz-head"><h1>New newsletter</h1><div class="row" style="gap:8px"><div class="btn ghost">Cancel</div><div class="btn"><i data-lucide="arrow-left"></i>Back</div><div class="btn primary">Next <i data-lucide="arrow-right"></i></div></div></div>
-  <div class="steps" data-step="3"></div></div>
+  <div class="wh" data-step="3" data-primary="Next"></div>
   <div class="split">
-    <div class="preview"><div class="devices-slot"></div><div class="inbox-slot" data-mail="sale"></div></div>
-    <div class="side">
-      <div class="sect">Details</div>
-      <div class="label">Sender</div>
-      <div class="field">ANIA KRUK <span style="color:var(--body)">&lt;newsletter@aniakruk.pl&gt;</span><span class="r"><i data-lucide="chevrons-up-down"></i></span></div>
-      <div class="label" style="margin-top:18px">Subject</div>
-      <div class="field focus">Winter sale is here: -20% on gold</div>
-      <div class="label" style="margin-top:18px">Preheader</div>
-      <div class="field">Only until Sunday, on everything you loved this season</div>
-      <div class="opt on" style="margin-top:18px;align-items:center"><div class="toggle on"></div><div><div class="t">A/B test the subject</div><div class="d">Each version goes to 10% of contacts. After an hour, the winner goes to the rest.</div></div></div>
-      <div class="field" style="margin-top:-2px"><span class="chip blue">B</span>Your -20% on gold ends Sunday</div>
-      <div class="label" style="margin-top:22px">When</div>
-      <div class="seg"><div><i data-lucide="send"></i>Now</div><div class="on"><i data-lucide="calendar-clock"></i>Schedule</div></div>
-      <div class="row" style="gap:8px;margin-top:8px"><div class="field" style="flex:1"><i data-lucide="calendar"></i>12 Dec</div><div class="field" style="width:160px"><i data-lucide="clock"></i>18:00</div></div>
-    </div>
+    <div class="preview"><div class="devices-slot"></div><div class="inbox-slot"></div></div>
+    <div class="side" id="detailside"></div>
   </div>
 </div></div>
 
-<!-- ============ 6. SUMMARY ============ -->
-<div class="screen" id="summary"><div class="card">
-  <div class="pad"><div class="wiz-head"><h1>New newsletter</h1><div class="row" style="gap:8px"><div class="btn ghost">Cancel</div><div class="btn"><i data-lucide="arrow-left"></i>Back</div><div class="btn primary"><i data-lucide="calendar-check"></i>Schedule newsletter</div></div></div>
-  <div class="steps" data-step="4"></div></div>
+<!-- 5b. DETAILS, subject drawer open -->
+<div class="screen" id="subject"><div class="card">
+  <div class="wh" data-step="3" data-primary="Next"></div>
   <div class="split">
-    <div class="preview"><div class="devices-slot"></div><div class="inbox-slot" data-mail="sale"></div></div>
+    <div class="preview"><div class="devices-slot"></div><div class="inbox-slot"></div></div>
+    <div class="side" id="detailside2"></div>
+  </div>
+</div>
+  <div class="scrim"></div>
+  <div class="drawer" style="display:flex;flex-direction:column">
+    <div class="row" style="justify-content:space-between"><div style="font-size:24px;font-weight:500">Subject and preheader</div><i data-lucide="x" style="color:var(--body)"></i></div>
+    <div class="opt on" style="margin-top:20px;align-items:center"><div class="toggle on"></div><div><div class="t">A/B test</div><div class="d">Each version goes to 10% of contacts. After an hour, the one with more opens goes to the rest.</div></div></div>
+    <div class="row" style="gap:8px;margin-top:14px"><span class="var"><span class="vl">A</span></span><span style="font-size:16px;font-weight:500">Version A</span></div>
+    <div class="label">Subject</div>
+    <div class="fieldx">❄️ <span class="tagc"><i data-lucide="user"></i>First name</span>, winter sale is here: -20% on gold ✨</div>
+    <div class="label" style="margin-top:12px">Preheader</div>
+    <div class="fieldx">Only until Sunday 🎁 on everything you loved this season</div>
+    <div class="row" style="gap:8px;margin-top:22px"><span class="vl b" style="width:24px;height:24px;border-radius:3px;background:var(--blue);color:var(--blueInk);font-size:13px;display:flex;align-items:center;justify-content:center">B</span><span style="font-size:16px;font-weight:500">Version B</span></div>
+    <div class="label" style="margin-top:8px">Subject</div>
+    <div class="fieldx focus">⏳ <span class="tagc"><i data-lucide="user"></i>First name</span>, your -20% on gold ends Sunday</div>
+    <div class="minibtns"><div><i data-lucide="braces"></i>Personalize</div><div><i data-lucide="smile-plus"></i>Emoji</div><div style="margin-left:auto;border:0">42 / 60</div></div>
+    <div class="label" style="margin-top:12px">Preheader</div>
+    <div class="fieldx">Your favourites are still waiting 💛 Free delivery today</div>
+    <div class="row" style="gap:8px;margin-top:auto"><div class="btn" style="height:44px"><i data-lucide="arrow-left"></i>Back</div><div class="btn primary" style="flex:1;justify-content:center;height:44px">Save</div></div>
+  </div>
+</div>
+
+<!-- 6. SUMMARY -->
+<div class="screen" id="summary"><div class="card">
+  <div class="wh" data-step="4" data-primary="Schedule newsletter" data-icon="calendar-check"></div>
+  <div class="split">
+    <div class="preview"><div class="devices-slot"></div><div class="inbox-slot"></div></div>
     <div class="side">
       <div class="sect" style="margin-bottom:4px">Ready to send</div>
       <div style="font-size:15px;color:var(--body);margin-bottom:8px">One last look before it goes out.</div>
       <div class="check"><div class="ic"><i data-lucide="check"></i></div><div><div class="k">Template</div><div class="v">Winter sale, with products from browsing history</div></div><div class="e">Edit</div></div>
-      <div class="check"><div class="ic"><i data-lucide="check"></i></div><div><div class="k">Audience</div><div class="v">Engaged subscribers, 154 298 contacts</div></div><div class="e">Edit</div></div>
-      <div class="check"><div class="ic"><i data-lucide="check"></i></div><div><div class="k">Subject, A/B tested</div><div class="v">A: Winter sale is here: -20% on gold<br>B: Your -20% on gold ends Sunday</div></div><div class="e">Edit</div></div>
+      <div class="check"><div class="ic"><i data-lucide="check"></i></div><div><div class="k">Audience</div><div class="v">Engaged and subscribed, 154 298 contacts<br><span style="color:var(--body);font-size:14px">plus 812 inactive contacts to win back</span></div></div><div class="e">Edit</div></div>
+      <div class="check"><div class="ic"><i data-lucide="check"></i></div><div><div class="k">Subject and preheader, A/B tested</div><div class="v">A: ❄️ <span class="tagc">First name</span>, winter sale is here: -20% on gold ✨<br>B: ⏳ <span class="tagc">First name</span>, your -20% on gold ends Sunday</div></div><div class="e">Edit</div></div>
       <div class="check"><div class="ic"><i data-lucide="check"></i></div><div><div class="k">Sender</div><div class="v">ANIA KRUK &lt;newsletter@aniakruk.pl&gt;</div></div><div class="e">Edit</div></div>
       <div class="check"><div class="ic"><i data-lucide="check"></i></div><div><div class="k">When</div><div class="v">12 Dec at 18:00</div></div><div class="e">Edit</div></div>
+      <div class="check"><div class="ic"><i data-lucide="check"></i></div><div><div class="k">Discount code and tracking</div><div class="v">WINTER20, unique for every contact, Google Analytics tags on</div></div><div class="e">Edit</div></div>
       <div class="check" style="border:0"><div class="ic"><i data-lucide="check"></i></div><div><div class="k">Links and images</div><div class="v">All 14 links work, every image has alt text</div></div></div>
-      <div class="btn" style="margin-top:6px"><i data-lucide="send"></i>Send a test to myself</div>
     </div>
   </div>
 </div></div>
 
-<!-- ============ 7. RESULTS DRAWER ============ -->
-<div class="screen" id="results"><div class="card">
-  <div class="pad" id="dash2"></div>
-  <div class="dim"></div>
-  <div class="drawer">
+<!-- 7. RESULTS -->
+<div class="screen" id="results"><div class="card"><div class="pad" id="dash2"></div></div>
+  <div class="scrim"></div>
+  <div class="drawer" style="width:660px">
     <div class="row" style="justify-content:space-between"><div class="row" style="gap:10px"><span class="pair"><span class="chip green" style="padding:2px 6px"><i data-lucide="send"></i>Sent</span></span><span style="font-size:14px;color:var(--body)">12 Dec at 18:00</span></div><i data-lucide="x" style="color:var(--body)"></i></div>
-    <div style="font-size:26px;font-weight:500;margin-top:14px;letter-spacing:-.2px">Winter sale is here</div>
-    <div style="font-size:15px;color:var(--body);margin-top:4px">Engaged subscribers, 154 298 contacts</div>
-    <div class="kpis">
-      <div class="kpi"><div class="k">Revenue</div><div class="v">21 773<span>.63</span> zł</div><div class="d"><span class="chip mint"><i data-lucide="trending-up"></i>18%</span>vs your average</div></div>
-      <div class="kpi"><div class="k">Orders</div><div class="v">184</div><div class="d"><span class="chip mint"><i data-lucide="trending-up"></i>12%</span>vs your average</div></div>
-      <div class="kpi"><div class="k">Opened</div><div class="v">38<span>.2</span>%</div><div class="d"><span class="chip mint"><i data-lucide="trending-up"></i>4%</span>vs your average</div></div>
-      <div class="kpi"><div class="k">Clicked</div><div class="v">6<span>.4</span>%</div><div class="d"><span class="chip mint"><i data-lucide="trending-up"></i>9%</span>vs your average</div></div>
-    </div>
-    <div class="kpi" style="margin-top:12px">
-      <div class="row" style="justify-content:space-between"><div class="k">Revenue per day</div><div style="font-size:13px;color:var(--body)">12 Dec to 18 Dec</div></div>
-      <svg viewBox="0 0 560 150" style="width:100%;height:96px;margin-top:6px" preserveAspectRatio="none">
+    <div style="font-size:26px;font-weight:500;margin-top:12px;letter-spacing:-.2px">Winter sale is here</div>
+    <div style="font-size:15px;color:var(--body);margin-top:4px">Engaged and subscribed, 155 110 contacts</div>
+    <div class="dtabs"><div class="on">Overview</div><div>Revenue</div><div>Deliverability</div><div>Clicks</div><div>A/B test</div></div>
+    <div class="kpi" style="margin-top:16px">
+      <div class="row" style="justify-content:space-between"><div class="k">Revenue</div><div style="font-size:13px;color:var(--body)">12 Dec to 18 Dec</div></div>
+      <div class="row" style="justify-content:space-between;align-items:flex-end">
+        <div class="v" style="font-size:32px">21 773<span>.63</span> zł</div>
+        <div class="d" style="margin:0 0 6px"><span class="chip mint"><i data-lucide="trending-up"></i>18%</span>vs your average</div>
+      </div>
+      <svg viewBox="0 0 560 110" preserveAspectRatio="none" style="width:100%;height:110px;margin-top:8px">
         <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24A850" stop-opacity=".22"/><stop offset="1" stop-color="#24A850" stop-opacity="0"/></linearGradient></defs>
-        <g stroke="#EAEAEA"><line x1="0" y1="30" x2="560" y2="30"/><line x1="0" y1="75" x2="560" y2="75"/><line x1="0" y1="120" x2="560" y2="120"/></g>
-        <path d="M0,118 C40,110 60,22 93,20 C130,18 150,70 186,78 C222,86 250,96 280,92 C310,88 340,104 373,106 C406,108 440,112 466,110 C500,108 530,114 560,116 L560,150 L0,150Z" fill="url(#g)"/>
-        <path d="M0,118 C40,110 60,22 93,20 C130,18 150,70 186,78 C222,86 250,96 280,92 C310,88 340,104 373,106 C406,108 440,112 466,110 C500,108 530,114 560,116" fill="none" stroke="#24A850" stroke-width="2.5"/>
+        <g stroke="#E6E6E6"><line x1="0" y1="18" x2="560" y2="18"/><line x1="0" y1="56" x2="560" y2="56"/><line x1="0" y1="94" x2="560" y2="94"/></g>
+        <path d="M0,92 C40,86 60,16 93,14 C130,12 150,54 186,60 C222,66 250,74 280,71 C310,68 340,80 373,82 C406,84 440,87 466,86 C500,84 530,89 560,90 L560,110 L0,110Z" fill="url(#g)"/>
+        <path d="M0,92 C40,86 60,16 93,14 C130,12 150,54 186,60 C222,66 250,74 280,71 C310,68 340,80 373,82 C406,84 440,87 466,86 C500,84 530,89 560,90" fill="none" stroke="#24A850" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
       </svg>
+      <div class="row" style="justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px"><span>12 Dec</span><span>15 Dec</span><span>18 Dec</span></div>
+    </div>
+    <div class="kpis3">
+      <div class="kpi"><div class="k">Orders</div><div class="v">184</div><div class="d"><span class="chip mint"><i data-lucide="trending-up"></i>12%</span></div></div>
+      <div class="kpi"><div class="k">Opened</div><div class="v">38<span>.2</span>%</div><div class="d"><span class="chip mint"><i data-lucide="trending-up"></i>4%</span></div></div>
+      <div class="kpi"><div class="k">Clicked</div><div class="v">6<span>.4</span>%</div><div class="d"><span class="chip mint"><i data-lucide="trending-up"></i>9%</span></div></div>
     </div>
     <div class="kpi" style="margin-top:12px;background:#F7FAFF;border:1px solid #CFE2FF">
       <div class="row" style="justify-content:space-between"><div class="k" style="color:var(--blueInk)">A/B test</div><span class="chip blue"><i data-lucide="trophy"></i>B won</span></div>
-      <div style="font-size:15px;margin-top:8px;line-height:22px">“Your -20% on gold ends Sunday” got <b style="font-weight:600">14% more opens</b> and went to the remaining 80%.</div>
+      <div style="font-size:15px;margin-top:8px;line-height:22px">⏳ “your -20% on gold ends Sunday” got <b style="font-weight:600">14% more opens</b> and went to the remaining 80%.</div>
     </div>
     <div class="kpi" style="margin-top:12px" id="topp"><div class="k" style="margin-bottom:4px">Most clicked products</div></div>
-    <div class="row" style="gap:8px;margin-top:20px"><div class="btn"><i data-lucide="chart-line"></i>Full report</div><div class="btn"><i data-lucide="copy"></i>Duplicate</div></div>
   </div>
-</div></div>
+</div>
 
 <script>
-const MAILS={
-  sale:{img:'loyalty.jpg',pos:'70% 50%',title:['WINTER','SALE'],h:'-20% ON GOLD',p:'Only until Sunday, on everything you loved this season.',cta:'SHOP THE SALE'},
-};
-function mail(key,w,sel){
-  const m=MAILS[key],s=w/560;
-  const prod=(bp,n,p)=>`<div class="prod"><div class="img" style="background-image:url(../public/images/freemium/cart.jpg);background-position:${bp}"></div><div class="n" style="font-size:${11*s}px">${n}</div><div class="p" style="font-size:${11*s}px">${p}</div></div>`;
+const IMG='../public/images/freemium/';
+function mail(w,sel){
+  const s=w/560;
+  const prod=(bp,n,p)=>`<div class="prod"><div class="img" style="background-image:url(${IMG}cart.jpg);background-position:${bp}"></div><div class="n" style="font-size:${11*s}px">${n}</div><div class="p" style="font-size:${11*s}px">${p}</div></div>`;
   return `<div class="mail">
    <div class="logo" style="color:#1b1b1b"><span class="ak" style="width:${66*s}px;height:${44*s}px"></span></div>
    <div class="nav" style="font-size:${9*s}px"><span>NEW IN</span><span>RINGS</span><span>EARRINGS</span><span>NECKLACES</span><span>SALE</span></div>
-   <div class="hero" style="height:${250*s}px;background-image:url(../public/images/freemium/${m.img});background-position:${m.pos}"><div class="ttl" style="font-size:${40*s}px">${m.title.join('<br>')}</div></div>
-   <div class="copy"><h3 style="font-size:${20*s}px">${m.h}</h3><p style="font-size:${12*s}px">${m.p}</p><span class="cta" style="font-size:${11*s}px;padding:${11*s}px ${22*s}px;width:max-content">${m.cta}</span></div>
+   <div class="hero" style="height:${250*s}px;background-image:url(${IMG}loyalty.jpg);background-position:70% 50%"><div class="ttl" style="font-size:${40*s}px">WINTER<br>SALE</div></div>
+   <div class="copy"><h3 style="font-size:${20*s}px">-20% ON GOLD</h3><p style="font-size:${12*s}px">Only until Sunday, on everything you loved this season.</p><span class="cta" style="font-size:${11*s}px;padding:${11*s}px ${22*s}px;width:max-content">SHOP THE SALE</span></div>
    <div class="${sel?'sel':''}" style="margin:${18*s}px ${sel?14:0}px 0">${sel?'<div class="tag"><i data-lucide="tag"></i>Products</div><div class="tools"><i data-lucide="arrow-up"></i><i data-lucide="arrow-down"></i><i data-lucide="copy"></i><i data-lucide="trash-2"></i></div>':''}
     <div style="text-align:center;font-size:${13*s}px;font-weight:600;letter-spacing:1px;padding-top:${10*s}px">PICKED FOR YOU</div>
     <div class="prods">${prod('8% 70%','Gold hoop earrings','189 zł')}${prod('50% 40%','Medallion necklace','349 zł')}${prod('94% 55%','Silver hoops','169 zł')}</div>
    </div></div>`;
 }
-const inbox=k=>`<div class="inbox"><div class="subj">Winter sale is here: -20% on gold<span class="row" style="gap:12px;color:#8a8a8a"><i data-lucide="star"></i><i data-lucide="reply"></i><i data-lucide="ellipsis"></i></span></div>
- <div class="from"><div class="av"><span class="ak" style="width:22px;height:15px;color:#fff"></span></div><div>ANIA KRUK <span style="color:var(--body)">&lt;newsletter@aniakruk.pl&gt;</span><small>to 154 298 contacts</small></div></div>
- <div class="body">${mail(k,560)}</div></div>`;
-document.querySelectorAll('.inbox-slot').forEach(e=>e.outerHTML=inbox(e.dataset.mail));
-document.querySelectorAll('.mail-slot').forEach(e=>e.innerHTML=mail(e.dataset.mail,+e.dataset.w,!!e.dataset.sel));
+const inbox=()=>`<div class="inbox"><div class="subj"><span>❄️ Anna, winter sale is here: -20% on gold ✨</span><span class="row" style="gap:12px;color:#8a8a8a"><i data-lucide="star"></i><i data-lucide="reply"></i><i data-lucide="ellipsis"></i></span></div>
+ <div class="from"><div class="av"><span class="ak" style="width:22px;height:15px;color:#fff"></span></div><div>ANIA KRUK <span style="color:var(--body)">&lt;newsletter@aniakruk.pl&gt;</span><small>to me · Only until Sunday 🎁 on everything you loved this season</small></div></div>
+ <div class="body">${mail(560)}</div></div>`;
+document.querySelectorAll('.inbox-slot').forEach(e=>e.outerHTML=inbox());
+document.querySelectorAll('.mail-slot').forEach(e=>e.innerHTML=mail(+e.dataset.w,!!e.dataset.sel));
 document.querySelectorAll('.devices-slot').forEach(e=>e.outerHTML=`<div class="devices"><div class="on"><i data-lucide="monitor"></i></div><div><i data-lucide="tablet"></i></div><div><i data-lucide="smartphone"></i></div></div>`);
+// one header for every step: campaign on the left, steps in the middle, every action grouped on the right
 const STEPS=['Template','Design','Audience','Details','Summary'];
-document.querySelectorAll('.steps').forEach(e=>{const at=+e.dataset.step;e.innerHTML=STEPS.map((s,i)=>`<div class="s ${i<at?'done':i===at?'on':''}"><span class="n">${i<at?'<i data-lucide="check"></i>':i+1}</span>${s}</div>`).join('<span class="sep">/</span>')});
+document.querySelectorAll('.wh').forEach(e=>{
+  const at=+e.dataset.step;
+  const steps=STEPS.map((s,i)=>`<div class="s ${i<at?'done':i===at?'on':''}"><span class="n">${i<at?'<i data-lucide="check"></i>':i+1}</span>${s}</div>`).join('<span class="sep">/</span>');
+  e.innerHTML=`<div class="camp"><div class="crumb"><i data-lucide="arrow-left"></i>Newsletter</div><div class="nm">Winter sale is here<i data-lucide="pencil"></i><span class="saved"><i data-lucide="cloud-check"></i>Saved</span></div></div>
+   <div class="steps">${steps}</div>
+   <div class="acts"><div class="btn"><i data-lucide="send"></i>Send test</div><span class="vsep"></span>${at?'<div class="btn"><i data-lucide="arrow-left"></i>Back</div>':'<div class="btn ghost">Cancel</div>'}<div class="btn primary">${e.dataset.icon?`<i data-lucide="${e.dataset.icon}"></i>`:''}${e.dataset.primary}${e.dataset.icon?'':' <i data-lucide="arrow-right"></i>'}</div></div>`;
+});
+// details: every setting is its own block; a block with few options edits in place, the rest open a drawer
+const details=`<div class="sect">Details</div>
+  <div class="blk click"><span class="ic-tile"><i data-lucide="at-sign"></i></span><div><div class="k">Sender</div><div class="v">ANIA KRUK &lt;newsletter@aniakruk.pl&gt;</div></div><i data-lucide="chevron-right" class="chev"></i></div>
+  <div class="blk"><div class="bh"><div class="row" style="gap:16px"><span class="ic-tile"><i data-lucide="mail-open"></i></span><div><div class="bt2">Subject and preheader</div><div class="k" style="margin-top:2px">What contacts see in their inbox</div></div></div><div class="row" style="gap:10px"><span class="chip blue"><i data-lucide="split"></i>A/B test on</span><i data-lucide="chevron-right" style="color:var(--body)"></i></div></div>
+    <div class="var"><span class="vl">A</span><div><div class="s1">❄️ <span class="tagc">First name</span>, winter sale is here: -20% on gold ✨</div><div class="s2">Only until Sunday 🎁 on everything you loved this season</div></div></div>
+    <div class="var"><span class="vl b">B</span><div><div class="s1">⏳ <span class="tagc">First name</span>, your -20% on gold ends Sunday</div><div class="s2">Your favourites are still waiting 💛 Free delivery today</div></div></div>
+  </div>
+  <div class="blk"><div class="row" style="gap:16px;margin-bottom:14px"><span class="ic-tile"><i data-lucide="calendar-clock"></i></span><div><div class="bt2">When</div><div class="k" style="margin-top:2px">Best results between 18:00 and 20:00</div></div></div>
+    <div class="row" style="gap:8px"><div class="seg" style="flex:0 0 300px"><div><i data-lucide="send"></i>Now</div><div class="on"><i data-lucide="calendar-clock"></i>Schedule</div></div><div class="field" style="flex:1"><i data-lucide="calendar"></i>12 Dec</div><div class="field" style="width:130px"><i data-lucide="clock"></i>18:00</div></div>
+  </div>
+  <div class="blk click"><span class="ic-tile"><i data-lucide="ticket-percent"></i></span><div><div class="k">Discount code</div><div class="v">WINTER20, unique for every contact</div></div><i data-lucide="chevron-right" class="chev"></i></div>
+  <div class="blk click"><span class="ic-tile"><i data-lucide="chart-no-axes-column"></i></span><div><div class="k">Tracking</div><div class="v">Google Analytics tags on every link</div></div><div class="toggle on" style="margin-left:auto"></div></div>`;
+document.getElementById('detailside').innerHTML=details;
+document.getElementById('detailside2').innerHTML=details;
 // dashboard cards
 const C=[
- {st:'sent',img:'loyalty.jpg',pos:'70% 50%',t:['WINTER','SALE'],n:'Winter sale is here',s:'Only until Sunday, on everything you loved this season',rev:'+21 773.63 zł',w:'12 Dec'},
- {st:'sent',img:'welcome.jpg',pos:'30% 40%',t:['GIFTS','TO','KEEP'],n:'Christmas gift guide',s:'Our favourite pieces under 300 zł, wrapped and ready',rev:'+18 402.10 zł',w:'5 Dec'},
+ {st:'sent',img:'loyalty.jpg',pos:'70% 50%',t:['WINTER','SALE'],n:'Winter sale is here',s:'❄️ Anna, winter sale is here: -20% on gold ✨',rev:'+21 773.63 zł',w:'12 Dec'},
+ {st:'sent',img:'welcome.jpg',pos:'30% 40%',t:['GIFTS','TO','KEEP'],n:'Christmas gift guide',s:'🎄 Anna, gifts under 300 zł, wrapped and ready',rev:'+18 402.10 zł',w:'5 Dec'},
  {st:'draft',img:'recommendations.jpg',pos:'50% 50%',t:['NEW','IN'],n:'New in: the medallion edit',s:'Draft, edited 2 days ago',rev:'',w:''},
- {st:'sent',img:'cart.jpg',pos:'50% 50%',t:['BLACK','WEEK'],n:'Black Week starts now',s:'Up to -40% on rings, earrings and necklaces',rev:'+44 120.00 zł',w:'25 Nov'},
- {st:'sent',img:'birthday.jpg',pos:'40% 50%',t:['THE','A–Z','EDIT'],n:'Your initial, in gold',s:'Letter necklaces are back in stock',rev:'+9 316.42 zł',w:'14 Nov'},
+ {st:'sent',img:'cart.jpg',pos:'50% 50%',t:['BLACK','WEEK'],n:'Black Week starts now',s:'🖤 Up to -40% on rings, earrings and necklaces',rev:'+44 120.00 zł',w:'25 Nov'},
+ {st:'sent',img:'birthday.jpg',pos:'40% 50%',t:['THE','A–Z','EDIT'],n:'Your initial, in gold',s:'✨ Anna, letter necklaces are back in stock',rev:'+9 316.42 zł',w:'14 Nov'},
  {st:'draft',img:'restore.jpg',pos:'40% 50%',t:['SILVER','SEASON'],n:'Silver season',s:'Draft, edited 5 days ago',rev:'',w:''},
- {st:'sent',img:'winback.jpg',pos:'40% 50%',t:['STACK','YOUR','RINGS'],n:'How to stack rings',s:'Three ways to wear what you already own',rev:'+6 210.75 zł',w:'7 Nov'},
- {st:'sent',img:'loyalty.jpg',pos:'30% 50%',t:['AUTUMN','EDIT'],n:'The autumn edit',s:'Warm gold for colder days',rev:'+12 004.30 zł',w:'24 Oct'},
+ {st:'sent',img:'winback.jpg',pos:'40% 50%',t:['STACK','YOUR','RINGS'],n:'How to stack rings',s:'💍 Three ways to wear what you already own',rev:'+6 210.75 zł',w:'7 Nov'},
+ {st:'sent',img:'loyalty.jpg',pos:'30% 50%',t:['AUTUMN','EDIT'],n:'The autumn edit',s:'🍂 Warm gold for colder days',rev:'+12 004.30 zł',w:'24 Oct'},
 ];
-const thumb=c=>`<div class="mail"><div class="logo" style="padding:12px 0 8px"><span class="ak" style="width:48px;height:32px"></span></div><div class="hero ${c.img==='welcome.jpg'?'dark':''}" style="height:250px;background-image:url(../public/images/freemium/${c.img});background-position:${c.pos}"><div class="ttl" style="font-size:34px">${c.t.join('<br>')}</div></div></div>`;
+const thumb=c=>`<div class="mail"><div class="logo" style="padding:12px 0 8px"><span class="ak" style="width:48px;height:32px"></span></div><div class="hero ${c.img==='welcome.jpg'?'dark':''}" style="height:250px;background-image:url(${IMG}${c.img});background-position:${c.pos}"><div class="ttl" style="font-size:34px">${c.t.join('<br>')}</div></div></div>`;
 const card=c=>`<div class="nc ${c.st}"><div class="thumb">${thumb(c)}</div><h4>${c.n}</h4><div class="sub">${c.s}</div><div class="foot">${c.st==='sent'?`<span class="pair"><span class="chip green"><i data-lucide="send"></i>Sent</span><span class="chip white">${c.rev}</span></span><span class="when">${c.w}</span>`:`<span class="chip grey"><i data-lucide="pencil"></i>Draft</span><span class="when">Not sent</span>`}</div></div>`;
 document.getElementById('cards').innerHTML=C.map(card).join('');
-document.getElementById('dash2').innerHTML=document.querySelector('#dashboard .pad').innerHTML;
-// templates
+document.getElementById('dash2').innerHTML=document.getElementById('dashpad').innerHTML;
 const T=[['loyalty.jpg','70% 50%',['WINTER','SALE'],'Sale'],['welcome.jpg','30% 40%',['GIFT','GUIDE'],'Gift guide'],['recommendations.jpg','50% 50%',['NEW','IN'],'New in'],['cart.jpg','50% 50%',['BEST','SELLERS'],'Bestsellers'],['loyalty.jpg','100% 50%',['BACK IN','STOCK'],'Back in stock'],['restore.jpg','15% 50%',['HOW TO','WEAR IT'],'Style story']];
-document.getElementById('tpls').innerHTML=T.map((t,i)=>`<div style="border:1px solid ${i?'var(--border)':'var(--focus)'};${i?'':'box-shadow:0 0 0 3px #E0EEFF;'}border-radius:3px;overflow:hidden"><div style="height:300px;overflow:hidden;background:#fff">${thumb({img:t[0],pos:t[1],t:t[2]})}<div style="text-align:center;font-size:12px;font-weight:600;letter-spacing:.6px;padding-top:12px">PICKED FOR YOU</div></div><div class="row" style="justify-content:space-between;padding:10px 12px;border-top:1px solid var(--border);font-size:15px">${t[3]}${i?'':'<span class="chip blue"><i data-lucide="check"></i>Selected</span>'}</div></div>`).join('');
-// chrome + show
-document.querySelectorAll('.screen').forEach(s=>s.insertAdjacentHTML('afterbegin',document.getElementById('chrome').innerHTML));
+document.getElementById('tpls').innerHTML=T.map((t,i)=>`<div style="border:1px solid ${i?'var(--border)':'var(--focus)'};${i?'':'box-shadow:0 0 0 3px #E0EEFF;'}border-radius:3px;overflow:hidden"><div style="height:320px;overflow:hidden;background:#fff">${thumb({img:t[0],pos:t[1],t:t[2]})}<div style="text-align:center;font-size:12px;font-weight:600;letter-spacing:.6px;padding-top:12px">PICKED FOR YOU</div></div><div class="row" style="justify-content:space-between;padding:10px 12px;border-top:1px solid var(--border);font-size:15px">${t[3]}${i?'':'<span class="chip blue"><i data-lucide="check"></i>Selected</span>'}</div></div>`).join('');
+document.getElementById('topp').insertAdjacentHTML('beforeend',[['8% 70%','Gold hoop earrings','1 204 clicks'],['50% 40%','Medallion necklace','986 clicks'],['94% 55%','Silver hoops','742 clicks']].map(r=>`<div class="row" style="gap:12px;padding:8px 0;border-top:1px solid #EDEDED;font-size:15px"><div style="width:40px;height:40px;background:url(${IMG}cart.jpg) ${r[0]}/330%;border-radius:2px"></div>${r[1]}<span style="margin-left:auto;color:var(--body);font-size:14px">${r[2]}</span></div>`).join(''));
+// app chrome on every screen except the full-screen editor
+document.querySelectorAll('.screen:not(.full)').forEach(s=>s.insertAdjacentHTML('afterbegin',document.getElementById('chrome').innerHTML));
 const id=(location.hash||'#dashboard').slice(1);document.getElementById(id).classList.add('on');
-document.getElementById('topp').insertAdjacentHTML('beforeend',[['8% 70%','Gold hoop earrings','1 204 clicks'],['50% 40%','Medallion necklace','986 clicks'],['94% 55%','Silver hoops','742 clicks']].map(r=>`<div class="row" style="gap:12px;padding:8px 0;border-top:1px solid #EDEDED;font-size:15px"><div style="width:40px;height:40px;background:url(../public/images/freemium/cart.jpg) ${r[0]}/330%;border-radius:2px"></div>${r[1]}<span style="margin-left:auto;color:var(--body);font-size:14px">${r[2]}</span></div>`).join(''));
 lucide.createIcons();
 </script>
 </body></html>
