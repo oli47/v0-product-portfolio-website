@@ -506,7 +506,7 @@ export const projects: Project[] = [
               '**Content first**, because stores start from what they want to send and why.',
               '**Products picked in the email builder**, so choosing them by hand or from browsing history is one option, not two features.',
               '**Audience as its own step**, cut down to the segments stores and Support actually used.',
-              '**A/B testing dropped**, since under 2% of stores used it.',
+              '**A/B testing as one switch on the subject**, since as a separate feature under 2% of stores used it.',
             ],
           },
           {
