@@ -449,9 +449,9 @@ export const projects: Project[] = [
     card: {
       text: 'Redesigned newsletters so stores could send them on their own, growing that from [[5% to 73%]] and cutting the wait for the first one from [[14 to 2 days]]',
     },
-    // Placeholders until Olaf supplies the real screens.
-    coverImage: '/images/nl-cover.png',
-    thumbnailImage: '/images/nl-cover.png',
+    // Static screens rendered from screens/newsletter.html until the coded demo exists.
+    coverImage: '/images/nl-dashboard.png',
+    thumbnailImage: '/images/nl-dashboard.png',
     sections: [
       {
         badge: 'Context',
@@ -524,9 +524,9 @@ export const projects: Project[] = [
           {
             kind: 'demo-row',
             demos: [
-              { src: '/images/nl-dashboard.png', alt: 'The Newsletter dashboard', width: 1920, height: 1080 },
-              { src: '/images/nl-flow.png', alt: 'Creating a new newsletter step by step', width: 1920, height: 1080 },
-              { src: '/images/nl-results.png', alt: 'The results of a sent newsletter', width: 1920, height: 1080 },
+              { src: '/images/nl-design.png', alt: 'The Design step, with products picked from browsing history', width: 1920, height: 1080 },
+              { src: '/images/nl-audience.png', alt: 'The Audience step, cut down to the segments stores used', width: 1920, height: 1080 },
+              { src: '/images/nl-results.png', alt: 'A sent newsletter and its results in the drawer', width: 1920, height: 1080 },
             ],
           },
         ],
