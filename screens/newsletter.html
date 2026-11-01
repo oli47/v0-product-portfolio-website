@@ -223,10 +223,16 @@ h1{font-size:36px;font-weight:500;letter-spacing:-.4px;line-height:44px}
 .inbox .body{margin:0;padding-top:24px}
 .mfoot{background:#F4F1EC;text-align:center;color:#6b6259;margin-top:20px}
 .blk.ok{border-color:#A8E4BF}
-.okc{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--mintInk);background:var(--mint);border-radius:3px;padding:2px 7px}
+.okc{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:11px;color:var(--mintMark);background:var(--mint)}
 .okc svg{width:13px;height:13px;stroke-width:2.4}
 .blk .rt{margin-left:auto;display:flex;align-items:center;gap:12px}
 .ab{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-left:36px}
+.toast{position:absolute;left:84px;bottom:32px;z-index:7;background:#1b1b1b;color:#fff;border-radius:4px;padding:14px 18px;display:flex;align-items:center;gap:14px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25);overflow:hidden}
+.toast svg{width:18px;height:18px}
+.toast b{font-weight:600;color:var(--yellow);margin-left:12px}
+.toast .cd{color:#9a9a9a;font-size:14px}
+.toast .bar{position:absolute;left:0;bottom:0;height:3px;width:80%;background:var(--yellow)}
+.nc.sched{background:var(--blue)}
 .ab span{font-size:13px;color:var(--body);background:var(--surface);border:1px solid #EDEDED;border-radius:3px;padding:2px 8px}
 .segtabs{display:flex;background:var(--grey);border-radius:3px;padding:3px}
 .segtabs div{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:38px;font-size:15px;color:var(--body);border-radius:3px}
@@ -293,23 +299,22 @@ h1{font-size:36px;font-weight:500;letter-spacing:-.4px;line-height:44px}
       <div class="on"><i data-lucide="shapes"></i>Content</div><div><i data-lucide="layout-template"></i>Blocks</div><div><i data-lucide="panels-top-left"></i>Body</div><div><i data-lucide="images"></i>Images</div><div><i data-lucide="cloud-upload"></i>Uploads</div>
     </div>
     <div class="panel">
-      <div class="sect">Products</div>
+      <div class="row" style="justify-content:space-between;margin-bottom:20px"><div class="row" style="gap:10px"><span class="chip blue"><i data-lucide="tag"></i>Block</span><span style="font-size:22px;font-weight:500">Products</span></div><div class="row" style="gap:14px;color:var(--body)"><i data-lucide="copy"></i><i data-lucide="trash-2"></i><i data-lucide="x"></i></div></div>
       <div class="label">Which products</div>
       <div class="seg"><div><i data-lucide="hand"></i>Picked by you</div><div class="on"><i data-lucide="eye"></i>From browsing history</div></div>
-      <div class="hint">Every contact sees the products they viewed most recently. If they viewed none, they see your bestsellers.</div>
-      <div class="label" style="margin-top:22px">Number of products</div>
-      <div class="field">3<span class="r"><i data-lucide="chevrons-up-down"></i></span></div>
+      <div class="hint">Last viewed, or your bestsellers</div>
+      <div class="row" style="gap:12px;margin-top:22px">
+        <div style="flex:1"><div class="label">Products</div><div class="field">3<span class="r"><i data-lucide="chevrons-up-down"></i></span></div></div>
+        <div style="flex:1"><div class="label">Layout</div><div class="seg"><div class="on" style="justify-content:center"><i data-lucide="columns-3"></i></div><div style="justify-content:center"><i data-lucide="rows-3"></i></div></div></div>
+      </div>
       <div class="label" style="margin-top:22px">Show</div>
       <div class="row" style="gap:10px;font-size:15px;margin-bottom:10px"><div class="toggle on"></div>Name</div>
       <div class="row" style="gap:10px;font-size:15px;margin-bottom:10px"><div class="toggle on"></div>Price</div>
-      <div class="row" style="gap:10px;font-size:15px"><div class="toggle"></div>Old price</div>
-      <div style="border-top:1px solid var(--border);margin:26px 0 20px"></div>
-      <div class="label" style="color:var(--body)">Add a block</div>
-      <div class="blocks">
-        <div><i data-lucide="columns-3"></i>COLUMNS</div><div><i data-lucide="type"></i>TEXT</div><div><i data-lucide="heading"></i>HEADING</div><div><i data-lucide="image"></i>IMAGE</div>
-        <div><i data-lucide="rectangle-horizontal"></i>BUTTON</div><div><i data-lucide="minus"></i>DIVIDER</div><div class="on"><i data-lucide="tag"></i>PRODUCTS</div><div><i data-lucide="award"></i>BESTSELLERS</div>
-        <div><i data-lucide="timer"></i>TIMER</div><div><i data-lucide="share-2"></i>SOCIAL</div><div><i data-lucide="code-xml"></i>HTML</div><div><i data-lucide="film"></i>VIDEO</div>
-      </div>
+      <div class="row" style="gap:10px;font-size:15px;margin-bottom:10px"><div class="toggle"></div>Old price</div>
+      <div class="row" style="gap:10px;font-size:15px"><div class="toggle"></div>Buy button</div>
+      <div style="border-top:1px solid var(--border);margin:24px 0 20px"></div>
+      <div class="label">Spacing</div>
+      <div class="row" style="gap:12px"><div class="field" style="flex:1"><span style="color:var(--body)">Top</span><span class="r">24 px</span></div><div class="field" style="flex:1"><span style="color:var(--body)">Bottom</span><span class="r">24 px</span></div></div>
     </div>
   </div>
 </div></div>
@@ -341,7 +346,7 @@ h1{font-size:36px;font-weight:500;letter-spacing:-.4px;line-height:44px}
 
 <!-- 5. DETAILS -->
 <div class="screen" id="details"><div class="card">
-  <div class="wh" data-step="3" data-primary="Continue"></div>
+  <div class="wh" data-step="3" data-primary="Schedule newsletter" data-icon="calendar-check"></div>
   <div class="split">
     <div class="preview"><div class="devices-slot"></div><div class="inbox-slot"></div></div>
     <div class="side" id="detailside"></div>
@@ -350,7 +355,7 @@ h1{font-size:36px;font-weight:500;letter-spacing:-.4px;line-height:44px}
 
 <!-- 5b. DETAILS, subject drawer open -->
 <div class="screen" id="subject"><div class="card">
-  <div class="wh" data-step="3" data-primary="Continue"></div>
+  <div class="wh" data-step="3" data-primary="Schedule newsletter" data-icon="calendar-check"></div>
   <div class="split">
     <div class="preview"><div class="devices-slot"></div><div class="inbox-slot"></div></div>
     <div class="side" id="detailside2"></div>
@@ -375,23 +380,10 @@ h1{font-size:36px;font-weight:500;letter-spacing:-.4px;line-height:44px}
   </div>
 </div>
 
-<!-- 6. SUMMARY -->
-<div class="screen" id="summary"><div class="card">
-  <div class="wh" data-step="4" data-primary="Schedule newsletter" data-icon="calendar-check"></div>
-  <div class="split">
-    <div class="preview"><div class="devices-slot"></div><div class="inbox-slot"></div></div>
-    <div class="side">
-      <div class="sect" style="margin-bottom:4px">Ready to send</div>
-      <div style="font-size:15px;color:var(--body);margin-bottom:8px">One last look before it goes out.</div>
-      <div class="check"><div class="ic"><i data-lucide="check"></i></div><div><div class="k">Template</div><div class="v">Winter sale, with products from browsing history</div></div><div class="e">Edit</div></div>
-      <div class="check"><div class="ic"><i data-lucide="check"></i></div><div><div class="k">Audience</div><div class="v">Engaged and subscribed, 154 298 contacts<br><span style="color:var(--body);font-size:14px">plus 812 inactive contacts to win back</span></div></div><div class="e">Edit</div></div>
-      <div class="check"><div class="ic"><i data-lucide="check"></i></div><div><div class="k">Subject and preheader, A/B tested</div><div class="v">A: ❄️ <span class="tagc">First name</span>, winter sale is here: -20% on gold ✨<br>B: ⏳ <span class="tagc">First name</span>, your -20% on gold ends Sunday</div></div><div class="e">Edit</div></div>
-      <div class="check"><div class="ic"><i data-lucide="check"></i></div><div><div class="k">Sender</div><div class="v">ANIA KRUK &lt;newsletter@aniakruk.pl&gt;</div></div><div class="e">Edit</div></div>
-      <div class="check"><div class="ic"><i data-lucide="check"></i></div><div><div class="k">When</div><div class="v">12 Dec at 18:00</div></div><div class="e">Edit</div></div>
-      <div class="check" style="border:0"><div class="ic"><i data-lucide="check"></i></div><div><div class="k">Links and images</div><div class="v">All 14 links work, every image has alt text</div></div></div>
-    </div>
-  </div>
-</div></div>
+<!-- 6. SCHEDULED, with undo -->
+<div class="screen" id="scheduled"><div class="card"><div class="pad" id="dash3"></div></div>
+  <div class="toast"><i data-lucide="calendar-check"></i><span>Scheduled for 12 Dec at 18:00</span><b>Undo</b><span class="cd">8 s</span><i data-lucide="x" style="color:#9a9a9a"></i><div class="bar"></div></div>
+</div>
 
 <!-- 7. RESULTS -->
 <div class="screen" id="results"><div class="card"><div class="pad" id="dash2"></div></div>
@@ -402,10 +394,10 @@ h1{font-size:36px;font-weight:500;letter-spacing:-.4px;line-height:44px}
     <div style="font-size:15px;color:var(--body);margin-top:4px">Engaged and subscribed, 155 110 contacts</div>
     <div class="dtabs"><div class="on">Overview</div><div>Revenue</div><div>Deliverability</div><div>Clicks</div><div>A/B test</div></div>
     <div class="kpi" style="margin-top:16px">
-      <div class="row" style="justify-content:space-between"><div class="k">Revenue</div><div style="font-size:13px;color:var(--body)">12 Dec to 18 Dec</div></div>
+      <div class="row" style="justify-content:space-between"><div class="k">Revenue</div><div style="font-size:13px;color:var(--body)">vs your average newsletter</div></div>
       <div class="row" style="justify-content:space-between;align-items:flex-end">
         <div class="v" style="font-size:32px">21 773<span>.63</span> zł</div>
-        <div class="d" style="margin:0 0 6px"><span class="chip mint"><i data-lucide="trending-up"></i>18%</span>vs your average</div>
+        <div class="d" style="margin:0 0 6px"><span class="chip mint"><i data-lucide="trending-up"></i>18%</span></div>
       </div>
       <svg viewBox="0 0 560 110" preserveAspectRatio="none" style="width:100%;height:110px;margin-top:8px">
         <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24A850" stop-opacity=".22"/><stop offset="1" stop-color="#24A850" stop-opacity="0"/></linearGradient></defs>
@@ -421,8 +413,7 @@ h1{font-size:36px;font-weight:500;letter-spacing:-.4px;line-height:44px}
       <div class="kpi"><div class="k">Clicked</div><div class="v">6<span>.4</span>%</div><div class="d"><span class="chip mint"><i data-lucide="trending-up"></i>9%</span></div></div>
     </div>
     <div class="kpi" style="margin-top:12px;background:#F7FAFF;border:1px solid #CFE2FF">
-      <div class="row" style="justify-content:space-between"><div class="k" style="color:var(--blueInk)">A/B test</div><span class="chip blue"><i data-lucide="trophy"></i>B won</span></div>
-      <div style="font-size:15px;margin-top:8px;line-height:22px">⏳ “your -20% on gold ends Sunday” got <b style="font-weight:600">14% more opens</b> and went to the remaining 80%.</div>
+      <div class="row" style="justify-content:space-between"><div class="k" style="color:var(--blueInk)">A/B test</div><span style="font-size:15px">⏳ B won · <b style="font-weight:600">+14% opens</b></span></div>
     </div>
     <div class="kpi" style="margin-top:12px" id="topp"><div class="k" style="margin-bottom:4px">Most clicked products</div></div>
   </div>
@@ -454,7 +445,7 @@ document.querySelectorAll('.inbox-slot').forEach(e=>e.outerHTML=inbox());
 document.querySelectorAll('.mail-slot').forEach(e=>e.innerHTML=mail(+e.dataset.w,!!e.dataset.sel));
 document.querySelectorAll('.devices-slot').forEach(e=>e.outerHTML=`<div class="devices"><div class="on"><i data-lucide="monitor"></i></div><div><i data-lucide="tablet"></i></div><div><i data-lucide="smartphone"></i></div></div>`);
 // one header for every step: campaign on the left, steps in the middle, every action grouped on the right
-const STEPS=['Template','Design','Audience','Details','Summary'];
+const STEPS=['Template','Design','Audience','Details'];
 document.querySelectorAll('.wh').forEach(e=>{
   const at=+e.dataset.step;
   const steps=STEPS.map((s,i)=>`<div class="s ${i<at?'done':i===at?'on':''}"><span class="n">${i<at?'<i data-lucide="check"></i>':i+1}</span>${s}</div>`).join('<span class="sep">/</span>');
@@ -463,16 +454,16 @@ document.querySelectorAll('.wh').forEach(e=>{
    <div class="acts"><div class="btn"><i data-lucide="send"></i>Send test</div><div class="btn primary">${e.dataset.icon?`<i data-lucide="${e.dataset.icon}"></i>`:''}${e.dataset.primary}${e.dataset.icon?'':' <i data-lucide="arrow-right"></i>'}</div></div>`;
 });
 // details: every setting is its own block; a block with few options edits in place, the rest open a drawer
-const ok='<span class="okc"><i data-lucide="check"></i>Complete</span>';
+const ok='<span class="okc"><i data-lucide="check"></i></span>';
 const details=`<div class="sect">Details</div>
-  <div class="blk click ok"><span class="ic-tile"><i data-lucide="at-sign"></i></span><div><div class="k">Sender</div><div class="v">ANIA KRUK &lt;newsletter@aniakruk.pl&gt;</div></div><div class="rt">${ok}<i data-lucide="chevron-right" style="color:var(--body)"></i></div></div>
-  <div class="blk ok"><div class="bh"><div class="row" style="gap:16px"><span class="ic-tile"><i data-lucide="mail-open"></i></span><div class="bt2">Subject and preheader</div></div><div class="rt"><span class="chip blue"><i data-lucide="split"></i>A/B test</span>${ok}<i data-lucide="chevron-right" style="color:var(--body)"></i></div></div>
+  <div class="blk click ok"><div><div class="k">Sender</div><div class="v">ANIA KRUK &lt;newsletter@aniakruk.pl&gt;</div></div><div class="rt">${ok}<i data-lucide="chevron-right" style="color:var(--body)"></i></div></div>
+  <div class="blk ok"><div class="bh"><div class="row" style="gap:16px"><div class="bt2">Subject and preheader</div></div><div class="rt"><span class="chip blue"><i data-lucide="split"></i>A/B test</span>${ok}<i data-lucide="chevron-right" style="color:var(--body)"></i></div></div>
     <div class="var"><span class="vl">A</span><div><div class="s1">❄️ <span class="tagc">First name</span>, winter sale is here: -20% on gold ✨</div><div class="s2">Only until Sunday 🎁 on everything you loved this season</div></div></div>
     <div class="var"><span class="vl b">B</span><div><div class="s1">⏳ <span class="tagc">First name</span>, your -20% on gold ends Sunday</div><div class="s2">Your favourites are still waiting 💛 Free delivery today</div></div></div>
     <div class="ab"><span>A to 10%</span><span>B to 10%</span><span>Winner by opens after 1 h goes to 80%</span></div>
   </div>
-  <div class="blk click ok"><span class="ic-tile"><i data-lucide="calendar-clock"></i></span><div><div class="k">When</div><div class="v">12 Dec at 18:00</div></div><div class="rt">${ok}<i data-lucide="chevron-right" style="color:var(--body)"></i></div></div>
-  <div class="blk click ok"><span class="ic-tile"><i data-lucide="users"></i></span><div><div class="k">Audience</div><div class="v">Engaged and subscribed, 155 110 contacts</div></div><div class="rt">${ok}<i data-lucide="chevron-right" style="color:var(--body)"></i></div></div>`;
+  <div class="blk click ok"><div><div class="k">When</div><div class="v">12 Dec at 18:00</div></div><div class="rt">${ok}<i data-lucide="chevron-right" style="color:var(--body)"></i></div></div>
+  <div class="blk click ok"><div><div class="k">Audience</div><div class="v">Engaged and subscribed, 155 110 contacts</div></div><div class="rt">${ok}<i data-lucide="chevron-right" style="color:var(--body)"></i></div></div>`;
 document.getElementById('detailside').innerHTML=details;
 document.getElementById('detailside2').innerHTML=details;
 // dashboard cards
@@ -487,9 +478,11 @@ const C=[
  {st:'sent',img:'loyalty.jpg',pos:'30% 50%',t:['AUTUMN','EDIT'],n:'The autumn edit',s:'🍂 Warm gold for colder days',rev:'+12 004.30 zł',w:'24 Oct'},
 ];
 const thumb=c=>`<div class="mail"><div class="logo" style="padding:12px 0 8px"><span class="ak" style="width:48px;height:32px"></span></div><div class="hero ${c.img==='welcome.jpg'?'dark':''}" style="height:250px;background-image:url(${IMG}${c.img});background-position:${c.pos}"><div class="ttl" style="font-size:34px">${c.t.join('<br>')}</div></div></div>`;
-const card=c=>`<div class="nc ${c.st}"><div class="thumb">${thumb(c)}</div><h4>${c.n}</h4><div class="sub">${c.s}</div><div class="foot">${c.st==='sent'?`<span class="pair"><span class="chip green"><i data-lucide="send"></i>Sent</span><span class="chip white">${c.rev}</span></span><span class="when">${c.w}</span>`:`<span class="chip grey"><i data-lucide="pencil"></i>Draft</span><span class="when">Not sent</span>`}</div></div>`;
+const card=c=>`<div class="nc ${c.st}"><div class="thumb">${thumb(c)}</div><h4>${c.n}</h4><div class="sub">${c.s}</div><div class="foot">${c.st==='sent'?`<span class="pair"><span class="chip green"><i data-lucide="send"></i>Sent</span><span class="chip white">${c.rev}</span></span><span class="when">${c.w}</span>`:`<span class="chip grey"><i data-lucide="pencil"></i>Draft</span>`}</div></div>`;
 document.getElementById('cards').innerHTML=C.map(card).join('');
 document.getElementById('dash2').innerHTML=document.getElementById('dashpad').innerHTML;
+const card2=c=>c.st==='sched'?`<div class="nc sched"><div class="thumb">${thumb(c)}</div><h4>${c.n}</h4><div class="sub">${c.s}</div><div class="foot"><span class="chip blue" style="background:#fff"><i data-lucide="calendar-clock"></i>Scheduled</span><span class="when">12 Dec at 18:00</span></div></div>`:card(c);
+document.getElementById('dash3').innerHTML=document.getElementById('dashpad').innerHTML.replace(/<div class="grid4" id="cards">[\s\S]*$/,'')+'<div class="grid4">'+[{...C[0],st:'sched'},...C.slice(1)].map(card2).join('')+'</div>';
 const T=[['loyalty.jpg','70% 50%',['WINTER','SALE'],'Sale'],['welcome.jpg','30% 40%',['GIFT','GUIDE'],'Gift guide'],['recommendations.jpg','50% 50%',['NEW','IN'],'New in'],['cart.jpg','50% 50%',['BEST','SELLERS'],'Bestsellers'],['loyalty.jpg','100% 50%',['BACK IN','STOCK'],'Back in stock'],['restore.jpg','15% 50%',['HOW TO','WEAR IT'],'Style story']];
 document.getElementById('tpls').innerHTML=T.map((t,i)=>`<div style="border:1px solid ${i?'var(--border)':'var(--focus)'};${i?'':'box-shadow:0 0 0 3px #E0EEFF;'}border-radius:3px;overflow:hidden"><div style="height:320px;overflow:hidden;background:#fff">${thumb({img:t[0],pos:t[1],t:t[2]})}<div style="text-align:center;font-size:12px;font-weight:600;letter-spacing:.6px;padding-top:12px">PICKED FOR YOU</div></div><div class="row" style="justify-content:space-between;padding:10px 12px;border-top:1px solid var(--border);font-size:15px">${t[3]}${i?'':'<span class="chip blue"><i data-lucide="check"></i>Selected</span>'}</div></div>`).join('');
 document.getElementById('topp').insertAdjacentHTML('beforeend',[['8% 70%','Gold hoop earrings','1 204 clicks'],['50% 40%','Medallion necklace','986 clicks'],['94% 55%','Silver hoops','742 clicks']].map(r=>`<div class="row" style="gap:12px;padding:8px 0;border-top:1px solid #EDEDED;font-size:15px"><div style="width:40px;height:40px;background:url(${IMG}cart.jpg) ${r[0]}/330%;border-radius:2px"></div>${r[1]}<span style="margin-left:auto;color:var(--body);font-size:14px">${r[2]}</span></div>`).join(''));
