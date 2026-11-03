@@ -22,11 +22,19 @@ export function TargetRegistry({ children }: { children: React.ReactNode }) {
 /** Ref callback that registers an element under `key` for the script to aim at. */
 export function useTarget(key: string) {
   const map = useContext(TargetContext)
+  // Two screens can hold the same key while one cross-fades into the other.
+  // Unmounting the old one must not take the new one's registration with it.
+  const own = useRef<HTMLElement | null>(null)
   return useCallback(
     (el: HTMLElement | null) => {
       if (!map) return
-      if (el) map.set(key, el)
-      else map.delete(key)
+      if (el) {
+        own.current = el
+        map.set(key, el)
+      } else {
+        if (map.get(key) === own.current) map.delete(key)
+        own.current = null
+      }
     },
     [map, key]
   )

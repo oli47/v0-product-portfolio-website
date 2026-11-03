@@ -47,7 +47,11 @@ export function OutcomeCard({ summary, label, value, badge, chart, columns }: {
   return (
     <div className="flex flex-col gap-10">
       {summary && (
-        <p className="text-body-2 text-[var(--color-500)] text-pretty"><Bold text={summary} /></p>
+        <div className="flex flex-col gap-4">
+          {summary.split('\n\n').map((para, i) => (
+            <p key={i} className="text-body-2 text-[var(--color-500)] text-pretty"><Bold text={para} /></p>
+          ))}
+        </div>
       )}
       <div className={`${FRAME_PAD} rounded-sm flex flex-col gap-8`} style={{ backgroundColor: 'var(--color-000)' }}>
         {/* The number and the chart it sums up, no gap between them. */}
@@ -55,7 +59,7 @@ export function OutcomeCard({ summary, label, value, badge, chart, columns }: {
           <div className="flex flex-col">
             <div className="flex flex-col gap-3">
               <div className="text-eyebrow text-[var(--color-300)]">{label}</div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <div className="flex flex-col items-start gap-3">
                 <span className="font-display leading-none text-[var(--accent)]" style={{ fontSize: 'clamp(2.875rem, 8vw, 3.5rem)' }}>
                   {value}
                 </span>
@@ -77,7 +81,7 @@ export function OutcomeCard({ summary, label, value, badge, chart, columns }: {
                 }`}
               >
                 <div className="text-eyebrow text-[var(--color-300)]">{c.label}</div>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+                <div className="flex flex-col items-start gap-3">
                   <span className="font-display leading-none text-[var(--accent)]" style={{ fontSize: label ? '1.75rem' : 'clamp(2.875rem, 8vw, 3.5rem)' }}>
                     {c.value}
                   </span>

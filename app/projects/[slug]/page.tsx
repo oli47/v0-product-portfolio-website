@@ -11,7 +11,7 @@ import { Collapse } from '@/components/collapse'
 import { FadeUp } from '@/components/fade-up'
 import { ImpactSummaryCard, OutcomeCard } from '@/components/metric-card'
 import { CardSentence } from '@/components/card-sentence'
-import { BLEED_VISUAL, FRAME_PAD, ProcessBlocks } from '@/components/process-blocks'
+import { BLEED_VISUAL, FRAME_PAD, FULL_BLEED, ProcessBlocks, TILE_MAX } from '@/components/process-blocks'
 import { ScrollToTop } from '@/components/scroll-to-top'
 import { SectionBadge, sectionId } from '@/components/section-badge'
 import { useScramble } from '@/lib/use-scramble'
@@ -50,12 +50,16 @@ export default function ProjectPage() {
           {/* Hero: a coded demo where the project has one, the cover PNG
               otherwise. Both enlarge on click and stand on the mat's foot. */}
           {project.demo ? (
-            <div className={BLEED_VISUAL}>
+            // The same tile, at the same width, as the demo rows further down,
+            // so the cover does not read smaller than what follows it.
+            <div className={FULL_BLEED}>
               <div
-                className={`w-full rounded-sm ${FRAME_PAD} pb-0 sm:pb-0`}
+                className={`mx-auto rounded-sm p-3 sm:p-4 ${TILE_MAX}`}
                 style={{ backgroundColor: 'var(--color-000)' }}
               >
-                <ClickableDemo id={project.demo} label={project.title} variant="compact" />
+                <div className="overflow-hidden rounded-[0.125rem]">
+                  <ClickableDemo id={project.demo} label={project.title} variant="compact" />
+                </div>
               </div>
             </div>
           ) : (

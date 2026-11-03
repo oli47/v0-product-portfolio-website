@@ -85,25 +85,31 @@ function CopyItem({ block }: { block: CopyBlock }) {
  * same width. A screenshot fits the frame (`crop` covers it around a point
  * instead); a demo fits its width; a quote takes the row's height.
  *
- * One column on a phone, two on a tablet, three from lg. On a tablet a quote
- * spans both columns, and when the slots come out odd the first tile does too,
- * so the grid never ends on an orphan. From lg every tile is one column.
+ * One column, never wider than a tile would be in two columns, so a
+ * screenshot stays readable without filling the whole window.
  */
+/**
+ * How wide a visual tile may grow: what one of two columns would be, but never
+ * narrower than the text column and its bleed, so a tablet does not shrink it.
+ * Shared with the case study hero, so the cover and the rows under it match.
+ */
+export const TILE_MAX = 'sm:max-w-[max(41rem,calc((100vw-6rem)/2))]'
+
+/** Out of the text measure to the full width of the window. */
+export const FULL_BLEED = 'relative left-1/2 w-screen -translate-x-1/2 px-5 sm:px-10'
+
 function DemoRow({ demos }: { demos: DemoRowItem[] }) {
   const tile = 'rounded-sm overflow-hidden'
   const tileStyle = { backgroundColor: 'var(--color-000)' }
   const frame = 'aspect-video w-full overflow-hidden rounded-[0.125rem] flex items-center justify-center'
-  const slots = demos.length + demos.filter((d) => typeof d !== 'string' && 'quote' in d).length
 
   return (
-    <div className="relative left-1/2 w-screen -translate-x-1/2 px-5 sm:px-10">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className={FULL_BLEED}>
+      <div className={`mx-auto grid gap-4 ${TILE_MAX}`}>
         {demos.map((item, j) => {
-          const lead = j === 0 && slots % 2 === 1 ? 'sm:col-span-2 lg:col-span-1' : ''
-
           if (typeof item !== 'string' && 'quote' in item) {
             return (
-              <div key={j} className={`${tile} sm:col-span-2 lg:col-span-1 sm:flex sm:items-center`} style={tileStyle}>
+              <div key={j} className={`${tile} sm:flex sm:items-center`} style={tileStyle}>
                 <CustomerQuote text={item.quote} author={item.author} href={item.href} />
               </div>
             )
@@ -113,7 +119,7 @@ function DemoRow({ demos }: { demos: DemoRowItem[] }) {
             return (
               // `bleed: 'top-left'`: a crop of the app's corner runs off the
               // tile's top and left edges, matted only right and below.
-              <div key={j} className={`${tile} ${lead} ${item.bleed ? 'pr-3 pb-3 sm:pr-4 sm:pb-4' : 'p-3 sm:p-4'}`} style={tileStyle}>
+              <div key={j} className={`${tile} ${item.bleed ? 'pr-3 pb-3 sm:pr-4 sm:pb-4' : 'p-3 sm:p-4'}`} style={tileStyle}>
                 <div className={frame}>
                   <ClickableImage
                     src={item.src}
@@ -128,9 +134,20 @@ function DemoRow({ demos }: { demos: DemoRowItem[] }) {
             )
           }
 
-          const { demo, step } = typeof item === 'string' ? { demo: item, step: undefined } : item
+          const { demo, step, responsive } = typeof item === 'string' ? { demo: item, step: undefined, responsive: false } : item
+          if (responsive) {
+            // Takes its own stage's shape, so the layout follows the screen:
+            // the desktop one in a wide tile, the phone one on a phone.
+            return (
+              <div key={j} className={`${tile} p-3 sm:p-4`} style={tileStyle}>
+                <div className="overflow-hidden rounded-[0.125rem]">
+                  <ClickableDemo id={demo} label="Product walkthrough" pinnedScreen={step} variant="inline" />
+                </div>
+              </div>
+            )
+          }
           return (
-            <div key={j} className={`${tile} ${lead} p-3 sm:p-4`} style={tileStyle}>
+            <div key={j} className={`${tile} p-3 sm:p-4`} style={tileStyle}>
               <div className={frame}>
                 <div className="w-full">
                   <ClickableDemo id={demo} label="Product walkthrough" pinnedScreen={step} variant="card" />

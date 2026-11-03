@@ -3,13 +3,15 @@ import type { BreakdownChart } from '@/components/breakdown-chart'
 // ─── Process content block types ────────────────────────────────────────────
 
 /** A product screen rebuilt in code. Resolved to a component in components/demos/registry.tsx. */
-export type DemoId = 'signup-story-desktop' | 'contacts' | 'freemium'
+export type DemoId = 'signup-story-desktop' | 'contacts' | 'freemium' | 'nl-design' | 'nl-audience' | 'nl-details' | 'nl-results' | 'nl-flow'
 
 /** One tile of a `demo-row`: a coded demo (optionally pinned to one screen of
  *  its script), a screenshot, or a customer quote. */
 export type DemoRowItem =
   | DemoId
-  | { demo: DemoId; step?: number }
+  /** `responsive` lets the demo take the layout that fits the screen: the
+   *  desktop one in a wide tile, the phone one on a phone. */
+  | { demo: DemoId; step?: number; responsive?: boolean }
   /** `crop` covers the 16:9 frame around a point instead of fitting in it;
    *  `bleed: 'top-left'` runs a crop of the app's corner off those two edges. */
   | { src: string; alt: string; width?: number; height?: number; crop?: string; bleed?: 'top-left' }
@@ -85,6 +87,121 @@ export interface Project {
 // ─── Projects ────────────────────────────────────────────────────────────────
 
 export const projects: Project[] = [
+  {
+    slug: 'newsletters',
+    title: 'Newsletters',
+    card: {
+      text: 'Redesigned newsletters so stores could send them on their own, growing that from [[5% to 73%]] and cutting the wait for the first one from [[14 to 2 days]]',
+    },
+    coverImage: '/images/nl-cover.jpg',
+    thumbnailImage: '/images/nl-cover.jpg',
+    demo: 'nl-flow',
+    sections: [
+      {
+        badge: 'Context',
+        blocks: [
+          {
+            kind: 'text',
+            content: 'edrone is a marketing automation platform for online stores. It sends automated emails and newsletters that bring shoppers back to buy, for example after they leave a full cart or to nudge them towards their next order.',
+          },
+        ],
+      },
+      {
+        badge: 'Problem',
+        blocks: [
+          {
+            kind: 'text',
+            content: 'Stores bought edrone to send emails and mostly did it with automations. Newsletters can bring as much value again, but **only 5% of stores sent them on their own**. The rest asked Support, who built each newsletter for them.',
+          },
+          {
+            kind: 'text',
+            content: 'Newsletters were split into 5 separate features, from static and dynamic to category and A/B, which differed in where the products came from and who got the email. A new store waited **14 days on average** for its first newsletter, and Support\'s workload grew with every new customer.',
+          },
+        ],
+      },
+      {
+        badge: 'Research',
+        blocks: [
+          {
+            kind: 'text',
+            content: 'I ran **10 user interviews** and a **UX audit** of the 5 features, checked **usage data** in **{{tableau|Tableau}}** and reviewed **competitors**.',
+          },
+          {
+            kind: 'text',
+            content: 'The main finding was simple. Newsletters were split into 5 features, each behind a 10-step wizard that opened with language and sender. Stores did not know which feature to use or where to start, so they asked Support.',
+          },
+          {
+            kind: 'text',
+            content: 'Two smaller ones came up too.',
+          },
+          {
+            kind: 'list',
+            items: [
+              'Choosing the audience was hard. There was no simple way to leave out contacts who stopped opening, or to resend to those who did not open.',
+              'Sending felt risky, so stores wanted to be sure everything was ready before they clicked.',
+            ],
+          },
+        ],
+      },
+      {
+        badge: 'Solution',
+        blocks: [
+          {
+            kind: 'text',
+            content: 'I merged the 5 features into one **Newsletter** section with 4 steps. They follow the order stores think in, content first, then the audience, then the details.',
+          },
+          {
+            kind: 'text',
+            content: '**Template and design.** A store starts from a template in its own branding and goes straight to the content. Products are picked in the email builder, by hand or from browsing history, so what used to be two features is now one switch.',
+          },
+          {
+            kind: 'demo-row',
+            demos: [{ demo: 'nl-design', responsive: true }],
+          },
+          {
+            kind: 'text',
+            content: '**Audience.** Engaged and Subscribed are set by default, which leaves out contacts who stopped opening and keeps the store out of spam. Smart re-engage, also on by default, brings back a different 10% of them each time, so nobody is dropped for good.',
+          },
+          {
+            kind: 'demo-row',
+            demos: [{ demo: 'nl-audience', responsive: true }],
+          },
+          {
+            kind: 'text',
+            content: '**Details.** Every setting is one block with a check, so a store sees at a glance that everything is ready. The date says how long until it goes out, Smart resend to non-openers is on by default, and an undo shows for a few seconds after scheduling.',
+          },
+          {
+            kind: 'demo-row',
+            demos: [{ demo: 'nl-details', responsive: true }],
+          },
+          {
+            kind: 'text',
+            content: '**Dashboard and results.** Every newsletter lands on one list with its status and revenue. One click opens its results, compared with the store\'s average newsletter.',
+          },
+          {
+            kind: 'demo-row',
+            demos: [{ demo: 'nl-results', responsive: true }],
+          },
+          {
+            kind: 'text',
+            content: 'With 2 frontend and 2 backend developers, we shipped it in **3 weeks**.',
+          },
+        ],
+      },
+    ],
+    results: {
+      summary: 'Within 3 weeks, **78% of stores** were sending newsletters on their own, while the old features were still available. Over the following year most kept sending every month.\n\nSupport stopped building newsletters for customers, so it could serve a growing base without growing itself. It was also edrone\'s first step towards the self-serve product that later became freemium.',
+      northStar: {
+        label: 'SENDING ON THEIR OWN',
+        value: '73%',
+        badge: 'from 5%, at least monthly',
+      },
+      metrics: [
+        { value: '2 days', label: 'TO FIRST NEWSLETTER', badge: 'from 14' },
+      ],
+    },
+    reflections: [],
+  },
   {
     slug: 'freemium-activation',
     title: 'Freemium onboarding',
