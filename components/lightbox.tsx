@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { createPortal } from 'react-dom'
+import { getLenis } from '@/components/smooth-scroll'
 
 const ZOOM_SCALE = 2.5
 
@@ -143,10 +144,13 @@ export function Lightbox({ src, alt = '', onClose, images, startIndex = 0, child
     }
     document.addEventListener('keydown', handleKey)
     document.body.style.overflow = 'hidden'
+    // The page under the lightbox must not glide away with the wheel.
+    getLenis()?.stop()
     closeRef.current?.focus()
     return () => {
       document.removeEventListener('keydown', handleKey)
       document.body.style.overflow = ''
+      getLenis()?.start()
       previouslyFocused?.focus()
     }
   }, [onClose, zoomed, goNext, goPrev])
@@ -233,7 +237,7 @@ export function Lightbox({ src, alt = '', onClose, images, startIndex = 0, child
 
       {/* Scrolls rather than clips: a demo's height comes from its own aspect
           ratio, so a tall one can outgrow a short viewport. */}
-      <div className="flex flex-col items-center gap-4 w-full max-w-5xl sm:max-w-7xl px-4 sm:px-8 py-4 max-h-full overflow-y-auto">
+      <div data-lenis-prevent className="flex flex-col items-center gap-4 w-full max-w-5xl sm:max-w-7xl px-4 sm:px-8 py-4 max-h-full overflow-y-auto">
         {/* Content row: on desktop arrows flank it, on mobile it stands alone */}
         <div className="flex items-center gap-4 w-full">
           {/* Left arrow — desktop only */}

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { getLenis } from '@/components/smooth-scroll'
 
 export function ScrollToTop() {
   const [visible, setVisible] = useState(false)
@@ -13,7 +14,11 @@ export function ScrollToTop() {
 
   return (
     <button
-      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      onClick={() => {
+        const lenis = getLenis()
+        if (lenis) lenis.scrollTo(0)
+        else window.scrollTo({ top: 0, behavior: 'smooth' })
+      }}
       aria-label="Back to top"
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
