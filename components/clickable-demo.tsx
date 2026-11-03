@@ -49,7 +49,7 @@ export function ClickableDemo({ id, label, pinnedScreen, pinnedValues, variant =
     <>
       <button
         type="button"
-        onClick={() => { setNarrow(window.matchMedia('(max-width: 639px)').matches); setOpen(true) }}
+        onClick={() => { setNarrow(variant === 'phone' || window.matchMedia('(max-width: 639px)').matches); setOpen(true) }}
         // `text-left` is load-bearing: a button centres its text by default, and
         // the screens inside set alignment only where they mean to differ from
         // the page's, so without it a whole dashboard silently centres.
@@ -71,7 +71,7 @@ export function ClickableDemo({ id, label, pinnedScreen, pinnedValues, variant =
             className="demo-viewport mx-auto"
             style={{ width: `min(100%, calc((100dvh - 140px) * ${narrow ? DASHBOARD_PHONE_RATIO : DESKTOP_RATIO}))` }}
           >
-            <Demo variant="inline" />
+            <Demo variant={variant === 'phone' ? 'phone' : 'inline'} />
           </div>
         </Lightbox>
       )}

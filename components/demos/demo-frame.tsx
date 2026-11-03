@@ -42,8 +42,10 @@ export interface StageMetrics {
  *           screen, for the case study hero. Also responsive.
  * `card`    the home page project card. Always the desktop layout, because a
  *           portrait phone screen cannot fill a 1.6:1 landscape slot.
+ * `phone`   always the phone layout, for showing it beside the desktop one.
+ *           Only demos that opt in read it; the rest treat it as `inline`.
  */
-export type DemoVariant = 'inline' | 'compact' | 'card'
+export type DemoVariant = 'inline' | 'compact' | 'card' | 'phone'
 
 /** A screen module's layout picker: column width and variant in, its own metrics out. */
 export type MetricsFor<M extends StageMetrics> = (hostWidth: number, variant: DemoVariant) => M
