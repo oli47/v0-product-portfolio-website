@@ -1,8 +1,10 @@
 'use client'
 
+import { Roboto } from 'next/font/google'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTarget } from '@/components/demos/demo-cursor'
 import { DemoFrame, type DemoProps } from '@/components/demos/demo-frame'
+import { Park } from '@/components/demos/ds/core'
 import { C, Screen, TYPEFACE } from '@/components/demos/edrone-tokens'
 import {
   arriveOf, CollapsibleField, Confetti, DustBurst, leaveOf, metricsForStoryDesktop, type StoryMetrics,
@@ -13,8 +15,11 @@ import {
 } from '@/components/demos/signup-ui'
 import type { DemoState, Step } from '@/components/demos/use-demo-script'
 
+/** Google's own sign-in pages set in Roboto; DM Sans there reads as a copy. */
+const roboto = Roboto({ subsets: ['latin'], weight: ['400', '500'] })
+
 // `useLayoutEffect` is a no-op warning on the server — same guard
-// `demo-frame.tsx`/`dashboard-ui.tsx` already use.
+// `demo-frame.tsx` already uses.
 const useMeasure = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 /**
@@ -31,6 +36,11 @@ export const FORM = 1
 export const STEP2 = 2
 export const SUCCESS = 3
 
+/** The account row the script picks in Google's chooser. */
+const CHOOSER_ACCOUNT = 'chooser-account'
+/** Where the pointer drifts once the account exists, clear of the copy. */
+const PARK = 'park'
+
 // SSO through to success, behind a form that starts in its shipped shape.
 const FIXED_SCRIPT: Step[] = [
   { kind: 'wait', ms: 1400 },
@@ -39,8 +49,8 @@ const FIXED_SCRIPT: Step[] = [
   { kind: 'click', target: 'google' },
   { kind: 'set',   field: 'chooserOpen', text: '1' },
   { kind: 'wait',  ms: 1800 },
-  { kind: 'move',  target: 'chooser-continue' },
-  { kind: 'click', target: 'chooser-continue' },
+  { kind: 'move',  target: CHOOSER_ACCOUNT },
+  { kind: 'click', target: CHOOSER_ACCOUNT },
   { kind: 'set',   field: 'chooserOpen', text: '0' },
   { kind: 'wait',  ms: 550 },
 
@@ -56,7 +66,8 @@ const FIXED_SCRIPT: Step[] = [
 
   { kind: 'click',  target: 'create' },
   { kind: 'screen', index: SUCCESS },
-  { kind: 'wait',   ms: 2400 },
+  { kind: 'move',   target: PARK },
+  { kind: 'wait',   ms: 1900 },
 ]
 /** Phone already gone, already split — the fields the redesign actually
  *  shipped with, not the four-field original this card never shows. */
@@ -82,6 +93,7 @@ export function SignupStoryFixedDesktopDemo(props: DemoProps) {
 export function SignupStoryScreens({ state, m }: { state: DemoState; m: StoryMetrics }) {
   return (
     <>
+      <Park name={PARK} x="66%" y="78%" />
       <div
         className="relative flex h-full w-full items-center justify-center bg-white"
         style={{ fontFamily: 'var(--font-dm-sans)', color: C.ink }}
@@ -223,84 +235,106 @@ export function FormScreen({ state, m }: ScreenProps) {
   )
 }
 
+/** Google's sign-in palette, from its own account pages. */
+const G = { ink: '#1F1F1F', body: '#444746', line: '#E3E3E3', link: '#0B57D0', hover: 'rgba(31, 31, 31, 0.08)', press: 'rgba(31, 31, 31, 0.14)' }
+
+const ACCOUNTS = [
+  { name: 'Anna Kowalska', email: 'anna@mystore.com', initial: 'A', bg: '#7B5E9E' },
+  { name: 'Marta Nowak', email: 'marta.nowak@gmail.com', initial: 'M', bg: '#0B8043' },
+]
+
+const Avatar = ({ children, bg }: { children: React.ReactNode; bg: string }) => (
+  <span
+    aria-hidden
+    style={{ width: 28, height: 28, borderRadius: '50%', background: bg, color: '#FFFFFF', fontSize: 14, fontWeight: 500 }}
+    className="flex shrink-0 items-center justify-center"
+  >
+    {children}
+  </span>
+)
+
 /**
  * The account picker a real Google sign-in opens — the thing the old SSO
- * button never actually did. Docked to the bottom of the stage, not the
- * narrow form column, the way a native picker sheets over the whole screen;
- * stays mounted and slides on `open`, the same idiom `dashboard-ui.tsx`'s
- * newsletter drawer uses for the same reason: a panel that unmounts on close
- * can only ever animate one way.
+ * button never actually did. Drawn after Google's own "Sign in with Google"
+ * page, in its type and palette: picking an account is the whole action, so
+ * there is no Continue button, the script clicks the first row.
+ *
+ * On desktop Google opens its own window, so the picker is a window in the
+ * middle of the stage, scaled up by the ratio the desktop form's type runs at
+ * over the phone's. On a phone it sheets over the whole screen. Stays mounted
+ * and animates on `open`, the same idiom the DS drawer uses for the same
+ * reason: a panel that unmounts on close can only ever animate one way.
  */
 export function GoogleChooser({ open, state, m }: { open: boolean; state: DemoState; m: StoryMetrics }) {
+  const pickRef = useTarget(CHOOSER_ACCOUNT)
+  const picking = state.pressed === CHOOSER_ACCOUNT
+  const over = state.cursor === CHOOSER_ACCOUNT && open
+
   return (
     <>
       <div className="demo-scrim pointer-events-none absolute inset-0 z-10" style={{ background: 'rgba(5, 5, 5, 0.32)', opacity: open ? 1 : 0 }} />
-      {/* A bottom sheet on a phone. On desktop Google opens its own window,
-          so the picker is a dialog in the middle of the stage, scaled up by
-          the ratio the desktop form's type runs at over the phone's. */}
       <div
-        className={`demo-drawer absolute z-20 ${m.mobile ? 'inset-x-0 bottom-0' : ''}`}
-        style={m.mobile ? {
-          transform: open ? 'none' : 'translateY(calc(100% + 24px))',
+        className={`${roboto.className} demo-drawer absolute z-20 overflow-hidden ${m.mobile ? 'inset-x-0 bottom-0' : ''}`}
+        style={{
           background: '#FFFFFF',
-          borderRadius: '14px 14px 0 0',
-          boxShadow: '0 -8px 30px rgba(5, 5, 5, 0.18)',
-          padding: '22px 20px 26px',
-        } : {
-          left: '50%', top: '50%', width: 400,
-          transform: `translate(-50%, -50%) scale(${open ? 1.3 : 1.2})`,
-          opacity: open ? 1 : 0,
-          background: '#FFFFFF',
-          borderRadius: 14,
-          boxShadow: '0 12px 40px rgba(5, 5, 5, 0.22)',
-          padding: '22px 20px 26px',
+          color: G.ink,
+          ...(m.mobile ? {
+            transform: open ? 'none' : 'translateY(calc(100% + 24px))',
+            borderRadius: '16px 16px 0 0',
+            boxShadow: '0 -8px 30px rgba(5, 5, 5, 0.18)',
+          } : {
+            left: '50%', top: '50%', width: 450,
+            transform: `translate(-50%, -50%) scale(${open ? 1.3 : 1.2})`,
+            opacity: open ? 1 : 0,
+            borderRadius: 8,
+            boxShadow: '0 1px 3px rgba(60, 64, 67, 0.3), 0 4px 8px 3px rgba(60, 64, 67, 0.15)',
+          }),
         }}
       >
-        <div className="flex items-center" style={{ gap: 8 }}>
+        <div className="flex items-center" style={{ gap: 12, padding: '14px 24px', borderBottom: `1px solid ${G.line}` }}>
           <GoogleMark size={18} />
-          <span style={{ fontSize: 14, fontWeight: 600 }}>Choose an account</span>
+          <span style={{ fontSize: 14 }}>Sign in with Google</span>
         </div>
 
-        {/* Two saved accounts, not one — a real Google picker is a list to
-            choose from, not a single confirmation. The first is the one the
-            script actually taps Continue for, flagged with a tinted row
-            rather than a new interactive target. */}
-        <div className="flex flex-col" style={{ marginTop: 16, gap: 2 }}>
-          <div
-            className="flex items-center rounded-lg"
-            style={{ gap: 10, padding: 8, margin: '0 -8px', background: C.surface }}
-          >
-            <span
-              aria-hidden
-              style={{ width: 32, height: 32, borderRadius: '50%', background: '#E9D9A0', color: '#5B4A1F', fontSize: 13, fontWeight: 700 }}
-              className="flex shrink-0 items-center justify-center"
-            >
-              A
-            </span>
-            <span className="flex flex-col">
-              <span style={{ fontSize: 13, fontWeight: 600 }}>Anna Kowalska</span>
-              <span style={{ fontSize: 12, color: C.body }}>anna@mystore.com</span>
-            </span>
+        <div style={{ padding: '28px 24px 24px' }}>
+          <div style={{ fontSize: 24, lineHeight: '32px' }}>Choose an account</div>
+          <div style={{ marginTop: 8, fontSize: 16, lineHeight: '24px' }}>
+            to continue to <span style={{ color: G.link, fontWeight: 500 }}>My Store</span>
           </div>
-          <div className="flex items-center rounded-lg" style={{ gap: 10, padding: 8, margin: '0 -8px' }}>
-            <span
-              aria-hidden
-              style={{ width: 32, height: 32, borderRadius: '50%', background: '#CFE0F5', color: '#2B547E', fontSize: 13, fontWeight: 700 }}
-              className="flex shrink-0 items-center justify-center"
-            >
-              M
-            </span>
-            <span className="flex flex-col">
-              <span style={{ fontSize: 13, fontWeight: 600 }}>Marta Nowak</span>
-              <span style={{ fontSize: 12, color: C.body }}>marta.nowak@gmail.com</span>
-            </span>
+
+          <div style={{ marginTop: 24, borderTop: `1px solid ${G.line}` }}>
+            {ACCOUNTS.map((a, i) => (
+              <div
+                key={a.email}
+                ref={i === 0 ? (pickRef as React.Ref<HTMLDivElement>) : undefined}
+                className="flex items-center"
+                style={{
+                  gap: 12, padding: '12px 8px', margin: '0 -8px',
+                  borderBottom: `1px solid ${G.line}`,
+                  background: i === 0 && picking ? G.press : i === 0 && over ? G.hover : 'transparent',
+                  transition: 'background 120ms ease-out',
+                }}
+              >
+                <Avatar bg={a.bg}>{a.initial}</Avatar>
+                <span className="flex min-w-0 flex-col">
+                  <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 500 }}>{a.name}</span>
+                  <span style={{ fontSize: 12, lineHeight: '16px', color: G.body }}>{a.email}</span>
+                </span>
+              </div>
+            ))}
+            <div className="flex items-center" style={{ gap: 12, padding: '12px 0', borderBottom: `1px solid ${G.line}` }}>
+              <span aria-hidden style={{ width: 28, height: 28 }} className="flex shrink-0 items-center justify-center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={G.body} strokeWidth="1.8">
+                  <circle cx="12" cy="12" r="10" /><circle cx="12" cy="10" r="3.2" /><path d="M6.2 18.6c1.4-2 3.4-3 5.8-3s4.4 1 5.8 3" />
+                </svg>
+              </span>
+              <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 500 }}>Use another account</span>
+            </div>
           </div>
-        </div>
 
-        <p style={{ marginTop: 14, fontSize: 11, lineHeight: '15px', color: C.body }}>to continue to My Store</p>
-
-        <div style={{ marginTop: 18 }}>
-          <YellowButton target="chooser-continue" state={state} m={m} height={38}>Continue</YellowButton>
+          <p style={{ marginTop: 24, fontSize: 12, lineHeight: '16px', color: G.body }}>
+            Before using this app, you can review My Store&rsquo;s <span style={{ color: G.link, fontWeight: 500 }}>privacy policy</span> and <span style={{ color: G.link, fontWeight: 500 }}>terms of service</span>.
+          </p>
         </div>
       </div>
     </>
@@ -346,7 +380,10 @@ export function StepTwo({ state, m }: ScreenProps) {
           one motion crossing both cards, not two unrelated screens. Every
           other demo that reaches step 2 never touches `arrive`, so
           `arriveOf`'s own default (fully here) leaves them untouched. */}
+      {/* A flex column, as `Screen` is: the labels are spans, and a span's
+          top margin does nothing in a plain block. */}
       <div
+        className="flex w-full flex-col"
         style={{
           opacity: arriveOf(state.values.arrive),
           transform: `translateX(${(1 - arriveOf(state.values.arrive)) * -64}px)`,
@@ -380,7 +417,7 @@ export function StepTwo({ state, m }: ScreenProps) {
       >
         <div
           ref={backRef as React.Ref<HTMLDivElement>}
-          style={{ width: m.backW, height: m.buttonH, borderRadius: 6, border: `1px solid ${C.border}` }}
+          style={{ width: m.backW, height: m.buttonH, borderRadius: 3, border: `1px solid ${C.border}` }}
           className="flex shrink-0 items-center justify-center"
         >
           <svg width={19} height={19} viewBox="0 0 22 22" fill="none">

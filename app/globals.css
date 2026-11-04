@@ -79,6 +79,11 @@
      At 36rem the text runs ~72 characters to the line; it was 91 at 45rem,
      a third over the 45–75 the eye tracks without re-reading lines. */
   --measure: 36rem;
+
+  /* Every picture and demo on the site, the home cards included, breaks out of
+     the text column to this one width, so none of them reads smaller than
+     another. Below it they take the window less the page gutter. */
+  --visual: 48rem;
 }
 
 .dark {
@@ -239,6 +244,43 @@
   max-width: 100%;
   animation: demo-viewport-in 300ms ease-out both;
 }
+
+/* The enlarged demo's scrubber: a hairline track, filled up to the thumb by
+   `--p`, which the controls write every frame. */
+.demo-scrub {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2rem;
+  background: transparent;
+  cursor: pointer;
+  --p: 0%;
+}
+.demo-scrub::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(to right, var(--on-overlay) var(--p), rgba(250, 247, 242, 0.25) var(--p));
+}
+.demo-scrub::-moz-range-track {
+  height: 2px;
+  background: linear-gradient(to right, var(--on-overlay) var(--p), rgba(250, 247, 242, 0.25) var(--p));
+}
+.demo-scrub::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--on-overlay);
+}
+.demo-scrub::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--on-overlay);
+}
+.demo-scrub:focus { outline: none; }
+.demo-scrub:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px rgba(255,255,255,0.35); }
+.demo-scrub:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px rgba(255,255,255,0.35); }
 
 /* The newsletter drawer slides in from the edge it is docked to, and slides back
    out again. Transitions rather than an entry animation, because the panel stays

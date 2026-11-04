@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { DemoCursor, TargetRegistry } from '@/components/demos/demo-cursor'
-import { useDemoScript, type DemoState, type Step } from '@/components/demos/use-demo-script'
+import { useDemoScript, type DemoClock, type DemoState, type Step } from '@/components/demos/use-demo-script'
 
 /**
  * Shell for a coded product-UI demo.
@@ -36,14 +36,14 @@ export interface StageMetrics {
 /**
  * Which stage a consumer needs.
  *
- * `inline`  the tall stage the in-body blocks need, where a screen can be taller
- *           than any card slot would hold. Responsive: phone column, phone layout.
- * `compact` the same layouts with much less empty space above and below the
- *           screen, for the case study hero. Also responsive.
- * `card`    the home page project card. Always the desktop layout, because a
- *           portrait phone screen cannot fill a 1.6:1 landscape slot.
- * `phone`   always the phone layout, for showing it beside the desktop one.
- *           Only demos that opt in read it; the rest treat it as `inline`.
+ * Every variant but `phone` is the desktop layout, whatever the column width:
+ * on a phone too, so the site shows one product everywhere.
+ *
+ * `inline`  the in-body blocks.
+ * `compact` the case study hero.
+ * `card`    the home page project card.
+ * `phone`   the phone layout, which only the enlarged demo's Desktop / Mobile
+ *           switch asks for.
  */
 export type DemoVariant = 'inline' | 'compact' | 'card' | 'phone'
 
@@ -92,6 +92,13 @@ interface DemoFrameProps<M extends StageMetrics> {
   pinnedValues?: Record<string, string>
   variant?: DemoVariant
   /**
+   * A play/pause button and a scrubber under the stage, for the enlarged demo.
+   * They sit outside the aria-hidden frame, so the frame's rule that nothing
+   * inside it is focusable still holds. Plays regardless of scroll position,
+   * and starts paused under reduced motion instead of never starting.
+   */
+  controls?: boolean
+  /**
    * The type colour and family every screen inherits.
    *
    * Required, and it has no default on purpose. A demo reproduces another
@@ -107,11 +114,11 @@ interface DemoFrameProps<M extends StageMetrics> {
 }
 
 /** What a demo component takes and forwards straight to its frame. */
-export type DemoProps = Pick<DemoFrameProps<StageMetrics>, 'play' | 'pinnedScreen' | 'pinnedValues' | 'variant'>
+export type DemoProps = Pick<DemoFrameProps<StageMetrics>, 'play' | 'pinnedScreen' | 'pinnedValues' | 'variant' | 'controls'>
 
 export function DemoFrame<M extends StageMetrics>({
   script, restState, metrics, children, play, pinnedScreen, pinnedValues, variant = 'inline',
-  holdLastFrame = false, ink, typeface,
+  holdLastFrame = false, ink, typeface, controls = false,
 }: DemoFrameProps<M>) {
   const hostRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -126,7 +133,8 @@ export function DemoFrame<M extends StageMetrics>({
   const pinned = pinnedScreen !== undefined
 
   // Reduced motion never plays, so it lands on the poster like anything else.
-  const resting = useDemoScript(script, (play ?? inView) && !reduced && !pinned, restState, holdLastFrame)
+  const enabled = !pinned && (controls || ((play ?? inView) && !reduced))
+  const { state: resting, clock } = useDemoScript(script, enabled, restState, holdLastFrame, !reduced)
   const state = pinned
     ? { ...resting, screen: pinnedScreen, values: { ...resting.values, ...pinnedValues }, pinned: true }
     : resting
@@ -146,14 +154,14 @@ export function DemoFrame<M extends StageMetrics>({
   // caller drives playback, and when there is no playback to drive.
   useEffect(() => {
     const host = hostRef.current
-    if (!host || play !== undefined || pinned) return
+    if (!host || play !== undefined || pinned || controls) return
     const observer = new IntersectionObserver(
       ([entry]) => setInView(entry.isIntersecting),
       { threshold: 0.4 }
     )
     observer.observe(host)
     return () => observer.disconnect()
-  }, [play, pinned])
+  }, [play, pinned, controls])
 
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -163,7 +171,7 @@ export function DemoFrame<M extends StageMetrics>({
     return () => query.removeEventListener('change', onChange)
   }, [])
 
-  return (
+  const frame = (
     <div
       ref={hostRef}
       aria-hidden
@@ -196,6 +204,97 @@ export function DemoFrame<M extends StageMetrics>({
           />
         </div>
       </TargetRegistry>
+    </div>
+  )
+
+  if (!controls) return frame
+  return (
+    <div>
+      {frame}
+      <DemoControls clock={clock} />
+    </div>
+  )
+}
+
+const SEEK_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'])
+
+const fmt = (ms: number) => {
+  const s = Math.floor(ms / 1000)
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+
+/**
+ * Play/pause and a scrubber over the script's clock. The bar and the time are
+ * written straight to the DOM every animation frame rather than through state,
+ * so the demo itself only re-renders when its frame changes.
+ */
+function DemoControls({ clock }: { clock: DemoClock }) {
+  const range = useRef<HTMLInputElement>(null)
+  const label = useRef<HTMLSpanElement>(null)
+  const scrubbing = useRef<{ resume: boolean } | null>(null)
+
+  useEffect(() => {
+    let id = 0
+    const draw = () => {
+      const t = clock.time()
+      if (range.current && !scrubbing.current) {
+        range.current.value = String(t)
+        range.current.style.setProperty('--p', `${(t / clock.duration) * 100}%`)
+      }
+      if (label.current) label.current.textContent = `${fmt(t)} / ${fmt(clock.duration)}`
+      id = requestAnimationFrame(draw)
+    }
+    draw()
+    return () => cancelAnimationFrame(id)
+  }, [clock])
+
+  const seek = (e: React.FormEvent<HTMLInputElement>) => {
+    const v = Number(e.currentTarget.value)
+    e.currentTarget.style.setProperty('--p', `${(v / clock.duration) * 100}%`)
+    clock.seek(v)
+  }
+  // Dragging holds the demo still under the thumb, and picks playback back up
+  // on release if it was playing before.
+  const grab = () => {
+    if (scrubbing.current) return
+    scrubbing.current = { resume: clock.playing }
+    clock.pause()
+  }
+  const release = () => {
+    if (scrubbing.current?.resume) clock.play()
+    scrubbing.current = null
+  }
+
+  return (
+    <div className="demo-controls flex items-center gap-3 px-1 pt-3 text-[var(--on-overlay)]">
+      <button
+        type="button"
+        onClick={() => (clock.playing ? clock.pause() : clock.play())}
+        aria-label={clock.playing ? 'Pause demo' : 'Play demo'}
+        className="flex size-8 shrink-0 items-center justify-center rounded-[0.125rem] text-[var(--on-overlay-muted)] transition-colors duration-[400ms] ease-in-out hover:text-[var(--on-overlay)] focus:outline-none focus-visible:text-[var(--on-overlay)]"
+      >
+        {clock.playing ? (
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden><rect x="3" y="2" width="3.5" height="12" /><rect x="9.5" y="2" width="3.5" height="12" /></svg>
+        ) : (
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden><path d="M4 2v12l10-6z" /></svg>
+        )}
+      </button>
+      <input
+        ref={range}
+        type="range"
+        min={0}
+        max={clock.duration}
+        step={10}
+        defaultValue={0}
+        aria-label="Demo position"
+        onPointerDown={grab}
+        onPointerUp={release}
+        onKeyDown={(e) => { if (SEEK_KEYS.has(e.key)) grab() }}
+        onKeyUp={(e) => { if (SEEK_KEYS.has(e.key)) release() }}
+        onInput={seek}
+        className="demo-scrub min-w-0 flex-1"
+      />
+      <span ref={label} className="text-eyebrow shrink-0 tabular-nums text-[var(--on-overlay-muted)]" />
     </div>
   )
 }

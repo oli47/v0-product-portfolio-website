@@ -220,7 +220,7 @@ export function Field({ name, placeholder, prefix, prefixWidth, state, m, style 
       style={{
         ...style,
         height: m.fieldH,
-        borderRadius: 6,
+        borderRadius: 3,
         border: `${focused ? 2 : 1}px solid ${focused ? C.focus : C.border}`,
         overflow: 'hidden',
       }}
@@ -271,7 +271,7 @@ export function YellowButton({ target, state, m, children, style, height }: Yell
       style={{
         ...style,
         height: height ?? m.buttonH,
-        borderRadius: 6,
+        borderRadius: 3,
         border: `1px solid ${C.ink}`,
         background: C.yellow,
         fontSize: m.buttonFont,
@@ -315,7 +315,7 @@ const OAuthButton = ({ icon, children, m, target, state }: {
       ref={ref as React.Ref<HTMLDivElement>}
       style={{
         height: m.oauthH,
-        borderRadius: 6,
+        borderRadius: 3,
         border: `1px solid ${C.border}`,
         fontSize: m.oauthFont,
         lineHeight: 1.2,

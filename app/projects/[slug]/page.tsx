@@ -11,7 +11,7 @@ import { Collapse } from '@/components/collapse'
 import { FadeUp } from '@/components/fade-up'
 import { ImpactSummaryCard, OutcomeCard } from '@/components/metric-card'
 import { CardSentence } from '@/components/card-sentence'
-import { BLEED_VISUAL, FRAME_PAD, FULL_BLEED, ProcessBlocks, TILE_MAX } from '@/components/process-blocks'
+import { BLEED_VISUAL, FRAME_PAD, FULL_BLEED, ProcessBlocks, SCREEN, TILE_MAX } from '@/components/process-blocks'
 import { ScrollToTop } from '@/components/scroll-to-top'
 import { SectionBadge, sectionId } from '@/components/section-badge'
 import { useScramble } from '@/lib/use-scramble'
@@ -54,20 +54,20 @@ export default function ProjectPage() {
             // so the cover does not read smaller than what follows it.
             <div className={FULL_BLEED}>
               <div
-                className={`mx-auto rounded-sm p-3 sm:p-4 ${TILE_MAX}`}
+                className={`mx-auto rounded-sm ${FRAME_PAD} ${TILE_MAX}`}
                 style={{ backgroundColor: 'var(--color-000)' }}
               >
-                <div className="overflow-hidden rounded-[0.125rem]">
+                <div className={SCREEN}>
                   <ClickableDemo id={project.demo} label={project.title} variant="compact" />
                 </div>
               </div>
             </div>
           ) : (
-            <div className={`group ${BLEED_VISUAL}`}>
+            <div className={`group ${FULL_BLEED}`}>
               {/* Same mat, with the sides or the foot dropped where the cover
                   is meant to run off the edge rather than sit inside it. */}
               <div
-                className={`w-full rounded-sm transition-colors duration-[400ms] ease-in-out group-hover:bg-[var(--color-100)] ${FRAME_PAD} ${
+                className={`mx-auto w-full ${TILE_MAX} rounded-sm transition-colors duration-[400ms] ease-in-out group-hover:bg-[var(--color-100)] ${FRAME_PAD} ${
                   project.coverImagePosition === 'bottom-right' ? 'px-0 sm:px-0 pb-0 sm:pb-0'
                   : project.coverImagePosition === 'center-bottom' ? 'pb-0 sm:pb-0'
                   : ''

@@ -3,6 +3,7 @@
 import {
   BASE, CARDS, type Card, count, ENGAGE, Icon, IMG, EngagedHint, Mail, Ok, ResendOn, STEPS, T, TEMPLATES, Thumb, TOP, Up,
 } from '@/components/demos/newsletter-ui'
+import { Button, Chip, Drawer, Kpi, Page, PageHead, Status, Tabs } from '@/components/demos/ds/core'
 import type { DemoState } from '@/components/demos/use-demo-script'
 
 /**
@@ -110,16 +111,17 @@ export function MTemplateScreen({ state, picked }: { state: DemoState; picked: n
 
 const SHEET_H = 274
 
-export function MDesignScreen({ state, fromHistory }: { state: DemoState; fromHistory: boolean }) {
+/** The block's settings sheet rises once the block is tapped, see `DesignScreen`. */
+export function MDesignScreen({ state, fromHistory, selected }: { state: DemoState; fromHistory: boolean; selected: boolean }) {
   return (
     <>
       <MHead step={1} />
       <div style={{ position: 'absolute', left: 0, right: 0, top: HEAD_H, bottom: BAR_H + SHEET_H - 12, background: 'var(--n-surface)', overflow: 'hidden' }}>
         <T name="productsBlock" state={state} style={{ position: 'absolute', left: '50%', top: -200, transform: 'translateX(-50%)', boxShadow: '0 1px 3px rgba(0,0,0,.06)' }}>
-          <Mail w={340} selected />
+          <Mail w={340} selected={selected} />
         </T>
       </div>
-      <div style={{ position: 'absolute', left: 0, right: 0, bottom: BAR_H, height: SHEET_H, background: '#fff', borderRadius: '12px 12px 0 0', boxShadow: '0 -6px 24px rgba(0,0,0,.10)', padding: `10px ${PAD}px 0`, zIndex: 3 }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: BAR_H, height: SHEET_H, background: '#fff', borderRadius: '12px 12px 0 0', boxShadow: '0 -6px 24px rgba(0,0,0,.10)', padding: `10px ${PAD}px 0`, zIndex: 3, transform: selected ? 'none' : 'translateY(calc(100% + 24px))', transition: 'transform 420ms cubic-bezier(.2,.8,.2,1)' }}>
         <div style={{ width: 36, height: 4, borderRadius: 2, background: '#DADADA', margin: '0 auto 14px' }} />
         <div className="row" style={{ justifyContent: 'space-between', marginBottom: 14 }}>
           <div className="row" style={{ gap: 8 }}>
@@ -262,13 +264,9 @@ function MCard({ c, state, name }: { c: Card; state: DemoState; name: string }) 
       <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column' }}>
         <div style={{ fontSize: 16, fontWeight: 500 }}>{c.n}</div>
         <div style={{ marginTop: 'auto' }}>
-          {c.st === 'sent' && (
-            <span className="pair"><span className="chip green"><Icon n="send" />Sent</span><span className="chip white">{c.rev}</span></span>
-          )}
-          {c.st === 'draft' && <span className="chip grey"><Icon n="pencil" />Draft</span>}
-          {c.st === 'sched' && (
-            <span className="chip" style={{ background: 'var(--n-focus)', color: '#fff' }}><Icon n="calendar-clock" />Scheduled</span>
-          )}
+          {c.st === 'sent' && <Status label="Sent" icon="send" value={c.rev} />}
+          {c.st === 'draft' && <Chip icon="pencil">Draft</Chip>}
+          {c.st === 'sched' && <Chip tone="focus" icon="calendar-clock">Scheduled</Chip>}
         </div>
       </div>
     </T>
@@ -278,19 +276,11 @@ function MCard({ c, state, name }: { c: Card; state: DemoState; name: string }) 
 export function MDashboardScreen({ state, scheduled = false }: { state: DemoState; scheduled?: boolean }) {
   const cards = scheduled ? [{ ...CARDS[0], st: 'sched' as const }, ...CARDS.slice(1)] : CARDS
   return (
-    <div style={{ position: 'absolute', inset: 0, padding: `18px ${PAD}px` }}>
-      <div className="row" style={{ justifyContent: 'space-between' }}>
-        <div style={{ fontSize: 26, fontWeight: 500, letterSpacing: -0.3 }}>Newsletter</div>
-        <div className="btn primary" style={{ height: 38, padding: '0 12px', fontSize: 15 }}><Icon n="plus" />New</div>
-      </div>
-      <div className="tabs" style={{ display: 'flex', marginTop: 14, marginBottom: 14 }}>
-        <div className="on" style={{ flex: 1, justifyContent: 'center', padding: '7px 6px' }}>All <b>8</b></div>
-        {scheduled && <div style={{ flex: 1, justifyContent: 'center', padding: '7px 6px' }}>Scheduled <b>1</b></div>}
-        <div style={{ flex: 1, justifyContent: 'center', padding: '7px 6px' }}>Sent <b>{scheduled ? 5 : 6}</b></div>
-        <div style={{ flex: 1, justifyContent: 'center', padding: '7px 6px' }}>Drafts <b>2</b></div>
-      </div>
+    <Page phone>
+      <PageHead title="Newsletter" phone><Button primary small icon="plus">New</Button></PageHead>
+      <Tabs fill style={{ marginTop: 14, marginBottom: 14 }} items={scheduled ? [['All', 8], ['Scheduled', 1], ['Sent', 5], ['Drafts', 2]] : [['All', 8], ['Sent', 6], ['Drafts', 2]]} />
       {cards.slice(0, 4).map((c, i) => <MCard key={c.n} c={c} state={state} name={`card${i}`} />)}
-    </div>
+    </Page>
   )
 }
 
@@ -313,17 +303,10 @@ export function MScheduledToast({ seconds }: { seconds: number }) {
  *  clicks. */
 export function MResultsDrawer({ open, state }: { open: boolean; state: DemoState }) {
   return (
-    <>
-    <div className="scrim" style={{ opacity: open ? 1 : 0 }} />
-    <div className="drawer" style={{ width: '100%', top: 44, padding: `10px ${PAD}px 16px`, borderRadius: '14px 14px 0 0', boxShadow: '0 -8px 32px rgba(0,0,0,.14)', transform: open ? 'none' : 'translateY(105%)', overflow: 'hidden' }}>
-      <div style={{ width: 36, height: 4, borderRadius: 2, background: '#DADADA', margin: '0 auto 12px' }} />
-      <div className="row" style={{ justifyContent: 'space-between' }}>
-        <div className="row" style={{ gap: 8 }}>
-          <span className="pair"><span className="chip green" style={{ padding: '2px 6px' }}><Icon n="send" />Sent</span></span>
-          <span style={{ fontSize: 13, color: 'var(--n-body)' }}>12 Dec at 18:00</span>
-        </div>
-        <T name="scrim" state={state} style={{ display: 'flex' }}><Icon n="x" style={{ color: 'var(--n-body)' }} /></T>
-      </div>
+    <Drawer
+      open={open} phone state={state} close="scrim"
+      head={<div className="row" style={{ gap: 8 }}><Chip tone="green" icon="send">Sent</Chip><span className="when" style={{ fontSize: 13 }}>12 Dec at 18:00</span></div>}
+    >
       <div style={{ fontSize: 22, fontWeight: 500, marginTop: 10 }}>Winter sale is here</div>
       <div style={{ fontSize: 14, color: 'var(--n-body)', marginTop: 2 }}>Engaged and subscribed, 155 110 contacts</div>
       <div className="dtabs" style={{ marginTop: 12, whiteSpace: 'nowrap' }}>
@@ -352,12 +335,8 @@ export function MResultsDrawer({ open, state }: { open: boolean; state: DemoStat
         </svg>
       </div>
       <div className="kpis3" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 8, marginTop: 8 }}>
-        {[['Orders', '184', '', '12%'], ['Opened', '38', '.2%', '4%'], ['Clicked', '6', '.4%', '9%']].map(([k, a, b, d]) => (
-          <div key={k} className="kpi" style={{ padding: '10px 10px' }}>
-            <div className="k" style={{ fontSize: 12 }}>{k}</div>
-            <div className="v" style={{ fontSize: 20 }}>{a}<span>{b}</span></div>
-            <div style={{ marginTop: 6 }}><Up v={d} /></div>
-          </div>
+        {[['Orders', '184', '12%'], ['Opened', '38.2%', '4%'], ['Clicked', '6.4%', '9%']].map(([k, v, d]) => (
+          <Kpi key={k} label={k} value={v} delta={d} sm />
         ))}
       </div>
       <div className="kpi" style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px' }}>
@@ -380,7 +359,6 @@ export function MResultsDrawer({ open, state }: { open: boolean; state: DemoStat
           </div>
         ))}
       </div>
-    </div>
-    </>
+    </Drawer>
   )
 }

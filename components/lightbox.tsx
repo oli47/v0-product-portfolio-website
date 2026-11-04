@@ -178,8 +178,12 @@ export function Lightbox({ src, alt = '', onClose, images, startIndex = 0, child
 
   // Shared content element: a demo if one was handed in, the image otherwise.
   const contentEl = children ? (
+    // This box runs the width of the row, wider than a demo capped by the
+    // window's height, so a click in the empty band either side of the demo
+    // lands on the box itself and has to close like the backdrop does. Only a
+    // click on the demo or its controls is kept.
     <div
-      onClick={(e) => e.stopPropagation()}
+      onClick={(e) => { if (e.target !== e.currentTarget) e.stopPropagation() }}
       className="overflow-hidden rounded-sm cursor-default"
     >
       {children}
@@ -237,7 +241,7 @@ export function Lightbox({ src, alt = '', onClose, images, startIndex = 0, child
 
       {/* Scrolls rather than clips: a demo's height comes from its own aspect
           ratio, so a tall one can outgrow a short viewport. */}
-      <div data-lenis-prevent className="flex flex-col items-center gap-4 w-full max-w-5xl sm:max-w-7xl px-4 sm:px-8 py-4 max-h-full overflow-y-auto">
+      <div data-lenis-prevent className="flex flex-col items-center gap-4 w-full max-w-[120rem] px-4 sm:px-6 py-4 max-h-full overflow-y-auto">
         {/* Content row: on desktop arrows flank it, on mobile it stands alone */}
         <div className="flex items-center gap-4 w-full">
           {/* Left arrow — desktop only */}

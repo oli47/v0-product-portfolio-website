@@ -70,9 +70,13 @@ export function DemoCursor({ target, pressed, stageRef, scale, touch = false }: 
       // ancestor can add a transform of its own, as the home card does when it
       // lifts the screen on hover.
       const effective = b.width / stage.offsetWidth || 1
+      // The centre, unless the target says where to aim with `data-aim`
+      // ("x,y" as fractions of its box): a card whose centre is its title
+      // would otherwise have the pointer parked over the words.
+      const [fx, fy] = (el.dataset.aim ?? '0.5,0.5').split(',').map(Number)
       setPoint({
-        x: (a.left + a.width / 2 - b.left) / effective,
-        y: (a.top + a.height / 2 - b.top) / effective,
+        x: (a.left + a.width * fx - b.left) / effective,
+        y: (a.top + a.height * fy - b.top) / effective,
       })
     }
 
