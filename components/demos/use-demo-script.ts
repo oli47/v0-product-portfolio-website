@@ -1,11 +1,16 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 /**
  * Plays a scripted walkthrough of a product UI: moves a fake cursor between
  * targets, types into fields, and swaps screens. Nothing here knows about a
  * specific app — the screens read `DemoState` and render themselves.
+ *
+ * The script is compiled up front into a timeline of frames, so playback is a
+ * clock read against it: it can pause, and seek to any moment, which the
+ * enlarged demo's scrubber needs. Keystroke rhythm is uneven but fixed, or the
+ * same moment would show different text on every seek.
  *
  * Cursor position is stored as a *target key*, not coordinates. The cursor
  * component resolves the key against the live DOM, so the script stays correct
@@ -50,10 +55,109 @@ const EMPTY: DemoState = { screen: 0, values: {}, focus: null, pressed: null, cu
 export const MOVE_MS = 480
 const PRESS_MS = 90
 const AFTER_CLICK_MS = 160
+const SCREEN_MS = 220   // lets the cross-fade finish before the next step
+const BETWEEN_PASSES_MS = 600
 const DEFAULT_CPS = 20
 
-/** Keystrokes land unevenly, otherwise typing reads as a machine, not a person. */
-const keystrokeDelay = (cps: number) => (1000 / cps) * (0.7 + Math.random() * 0.7)
+/** Keystrokes land unevenly, otherwise typing reads as a machine, not a person.
+ *  Seeded by keystroke so a seek always lands on the same text. */
+const keystrokeDelay = (cps: number, k: number) => {
+  const r = Math.sin(k * 12.9898 + 1) * 43758.5453
+  return (1000 / cps) * (0.7 + (r - Math.floor(r)) * 0.7)
+}
+
+interface Frame { at: number; state: DemoState }
+interface Timeline { frames: Frame[]; duration: number; endCursor: string | null }
+
+/** Runs the script on paper: every state it passes through, and when. */
+function compile(script: Step[], poster: DemoState, holdLastFrame: boolean): Timeline {
+  let t = 0
+  let s = poster
+  let cursorAt: string | null = null
+  let keys = 0
+  const frames: Frame[] = [{ at: 0, state: s }]
+  const push = (patch: Partial<DemoState>) => {
+    s = { ...s, ...patch }
+    const last = frames[frames.length - 1]
+    if (last.at === t) last.state = s
+    else frames.push({ at: t, state: s })
+  }
+
+  for (const step of script) {
+    switch (step.kind) {
+      case 'wait':
+        t += step.ms
+        break
+      case 'move':
+        cursorAt = step.target
+        push({ cursor: step.target })
+        t += MOVE_MS
+        break
+      case 'click':
+        // Travel first when the pointer is somewhere else. Pressing at the
+        // same moment the cursor is sent means the click lands while it is
+        // still in flight, and the UI appears to act on its own.
+        if (cursorAt !== step.target) {
+          cursorAt = step.target
+          push({ cursor: step.target })
+          t += MOVE_MS
+        }
+        push({ pressed: step.target })
+        t += PRESS_MS
+        push({ pressed: null })
+        t += AFTER_CLICK_MS
+        break
+      case 'type': {
+        push({ focus: step.field, values: { ...s.values, [step.field]: '' } })
+        const cps = step.cps ?? DEFAULT_CPS
+        for (const char of step.text) {
+          t += keystrokeDelay(cps, keys++)
+          push({ values: { ...s.values, [step.field]: s.values[step.field] + char } })
+        }
+        break
+      }
+      case 'set':
+        push({ values: { ...s.values, [step.field]: step.text } })
+        break
+      case 'screen':
+        // The cursor survives a screen change. It has just clicked whatever
+        // opened the new screen, and blinking out of existence there reads as
+        // a glitch rather than as a pointer that stopped moving.
+        push({ screen: step.index, focus: null, pressed: null })
+        t += SCREEN_MS
+        break
+    }
+  }
+
+  // Back to the poster for the beat between passes, keeping the cursor,
+  // unless the script ends somewhere its poster does not begin.
+  if (!holdLastFrame) push({ ...poster, cursor: s.cursor })
+  t += BETWEEN_PASSES_MS
+  return { frames, duration: Math.round(t), endCursor: s.cursor }
+}
+
+/** The last frame at or before `ms`. */
+function frameAt(frames: Frame[], ms: number) {
+  let lo = 0, hi = frames.length - 1
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1
+    if (frames[mid].at <= ms) lo = mid
+    else hi = mid - 1
+  }
+  return lo
+}
+
+/** Playback controls over a running script, for the enlarged demo's scrubber. */
+export interface DemoClock {
+  /** One pass of the script, in ms. */
+  duration: number
+  playing: boolean
+  /** Where in the current pass playback is, in ms. Read it per animation frame. */
+  time: () => number
+  play: () => void
+  pause: () => void
+  seek: (ms: number) => void
+}
 
 /**
  * @param rest  What the demo shows while the script is not running: its poster
@@ -65,125 +169,96 @@ const keystrokeDelay = (cps: number) => (1000 / cps) * (0.7 + Math.random() * 0.
  *              begins. A script that ends somewhere else — freemium finishes on
  *              a success screen and restarts on a loading one — would otherwise
  *              flash the poster for that beat, halfway through its own ending.
+ * @param autoplay  Whether an enabled script starts playing or waits on the
+ *              clock's `play`. Only the scrubber ever turns it off.
  */
 export function useDemoScript(
   script: Step[],
   enabled: boolean,
   rest?: Partial<DemoState>,
   holdLastFrame = false,
-) {
+  autoplay = true,
+): { state: DemoState; clock: DemoClock } {
   const poster = useMemo(() => ({ ...EMPTY, ...rest }), [rest])
-  const [state, setState] = useState<DemoState>(poster)
-  const timers = useRef(new Set<ReturnType<typeof setTimeout>>())
+  const timeline = useMemo(() => compile(script, poster, holdLastFrame), [script, poster, holdLastFrame])
+
+  // Where playback is: `base` ms into the run, plus however long it has been
+  // playing since `startedAt`. Passes are just multiples of the duration.
+  const clockRef = useRef<{ base: number; startedAt: number | null }>({ base: 0, startedAt: null })
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [pos, setPos] = useState<{ pass: number; index: number } | null>(null)
+  const [playing, setPlaying] = useState(false)
+
+  const elapsed = useCallback(() => {
+    const c = clockRef.current
+    return c.base + (c.startedAt === null ? 0 : performance.now() - c.startedAt)
+  }, [])
+
+  // Shows the frame the clock is on, and wakes up again for the next one.
+  // Only a change of frame renders, so the demo is not redrawn every tick.
+  const tick = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current)
+    timer.current = null
+    const { frames, duration } = timeline
+    const total = elapsed()
+    const pass = Math.floor(total / duration) + 1
+    const local = total - (pass - 1) * duration
+    const index = frameAt(frames, local)
+    setPos((p) => (p && p.pass === pass && p.index === index ? p : { pass, index }))
+    if (clockRef.current.startedAt !== null) {
+      const next = index + 1 < frames.length ? frames[index + 1].at : duration
+      timer.current = setTimeout(tick, Math.max(0, next - local) + 1)
+    }
+  }, [timeline, elapsed])
 
   useEffect(() => {
     // Not playing means showing the poster. That covers three cases with one
     // rule: scrolled away, never asked to play, and reduced motion. It also
     // stops a hovered-then-left card from freezing on a half-typed word.
-    if (!enabled) { setState(poster); return }
+    clockRef.current = { base: 0, startedAt: enabled && autoplay ? performance.now() : null }
+    setPlaying(enabled && autoplay)
+    if (!enabled) { setPos(null); return }
+    tick()
+    return () => { if (timer.current) clearTimeout(timer.current); timer.current = null }
+    // `autoplay` only matters at the start; flipping it later is `play`/`pause`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, tick])
 
-    let cancelled = false
-    const pending = timers.current
-
-    // Where the pointer is, tracked alongside the state so a step can tell
-    // whether it still has to travel. The script is deterministic, so this stays
-    // in step with what the cursor is actually doing.
-    let cursorAt: string | null = null
-
-    const sleep = (ms: number) =>
-      new Promise<void>((resolve) => {
-        const id = setTimeout(() => { pending.delete(id); resolve() }, ms)
-        pending.add(id)
-      })
-
-    const apply = async (step: Step) => {
-      switch (step.kind) {
-        case 'wait':
-          await sleep(step.ms)
-          return
-
-        case 'move':
-          cursorAt = step.target
-          setState((s) => ({ ...s, cursor: step.target }))
-          await sleep(MOVE_MS)
-          return
-
-        case 'click':
-          // Travel first when the pointer is somewhere else. Pressing at the
-          // same moment the cursor is sent means the click lands while it is
-          // still in flight, and the UI appears to act on its own.
-          if (cursorAt !== step.target) {
-            cursorAt = step.target
-            setState((s) => ({ ...s, cursor: step.target }))
-            await sleep(MOVE_MS)
-            if (cancelled) return
-          }
-          setState((s) => ({ ...s, pressed: step.target }))
-          await sleep(PRESS_MS)
-          setState((s) => ({ ...s, pressed: null }))
-          await sleep(AFTER_CLICK_MS)
-          return
-
-        case 'type': {
-          setState((s) => ({ ...s, focus: step.field, values: { ...s.values, [step.field]: '' } }))
-          const cps = step.cps ?? DEFAULT_CPS
-          for (const char of step.text) {
-            await sleep(keystrokeDelay(cps))
-            if (cancelled) return
-            setState((s) => ({ ...s, values: { ...s.values, [step.field]: s.values[step.field] + char } }))
-          }
-          return
-        }
-
-        case 'set':
-          setState((s) => ({ ...s, values: { ...s.values, [step.field]: step.text } }))
-          return
-
-        case 'screen':
-          // The cursor survives a screen change. It has just clicked whatever
-          // opened the new screen, and blinking out of existence there reads as
-          // a glitch rather than as a pointer that stopped moving.
-          setState((s) => ({ ...s, screen: step.index, focus: null, pressed: null }))
-          await sleep(220)   // let the cross-fade finish before the next step
-          return
+  const clock = useMemo<DemoClock>(() => ({
+    duration: timeline.duration,
+    playing,
+    time: () => elapsed() % timeline.duration,
+    play: () => {
+      if (clockRef.current.startedAt !== null) return
+      clockRef.current.startedAt = performance.now()
+      setPlaying(true)
+      tick()
+    },
+    pause: () => {
+      clockRef.current = { base: elapsed(), startedAt: null }
+      setPlaying(false)
+      tick()
+    },
+    seek: (ms: number) => {
+      const pass = Math.floor(elapsed() / timeline.duration)
+      const at = Math.min(Math.max(ms, 0), timeline.duration - 1)
+      clockRef.current = {
+        base: pass * timeline.duration + at,
+        startedAt: clockRef.current.startedAt === null ? null : performance.now(),
       }
-    }
+      tick()
+    },
+  }), [timeline, playing, elapsed, tick])
 
-    // Every reset keeps the cursor: the pointer is continuous for as long as the
-    // demo is playing, whatever the script does to the screen under it. It
-    // resets to `poster`, not to a blank `EMPTY` — a script picks up from
-    // wherever its own `restState` says it starts (screen included), rather
-    // than always from screen 0 with nothing filled in. For a script whose
-    // `restState` is `{ screen: 0 }` (the common case), this is the same
-    // thing; it only matters for a script that is deliberately posed to start
-    // somewhere else — the signup story's own shorter demos, for instance,
-    // start on the form screen rather than the landing page, since that beat
-    // is the whole point of each one.
-    const reset = (pass: number) =>
-      setState((s) => ({ ...poster, cursor: s.cursor, run: pass }))
-
-    const run = async () => {
-      let pass = 0
-      while (!cancelled) {
-        pass += 1
-        reset(pass)
-        for (const step of script) {
-          if (cancelled) return
-          await apply(step)
-        }
-        if (!holdLastFrame) reset(pass)
-        await sleep(600)
-      }
-    }
-
-    void run()
-
-    return () => {
-      cancelled = true
-      pending.forEach(clearTimeout)
-      pending.clear()
-    }
-  }, [enabled, script, poster])
-
-  return state
+  const state = useMemo(() => {
+    if (!pos) return poster
+    const frame = timeline.frames[pos.index].state
+    // Every pass keeps the cursor: the pointer is continuous for as long as
+    // the demo is playing, so a later pass starts where the last one left it.
+    // It resets to `poster`, not to a blank `EMPTY` — a script picks up from
+    // wherever its own `restState` says it starts (screen included).
+    const cursor = frame.cursor ?? (pos.pass > 1 ? timeline.endCursor : null)
+    return { ...frame, cursor, run: pos.pass }
+  }, [pos, poster, timeline])
+  return { state, clock }
 }

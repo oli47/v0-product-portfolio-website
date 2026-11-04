@@ -6,6 +6,7 @@ import { Collapse } from '@/components/collapse'
 import { CustomerQuote } from '@/components/customer-quote'
 import { ClickableDemo } from '@/components/clickable-demo'
 import { ClickableImage } from '@/components/clickable-image'
+import { DESKTOP_RATIO as DS_RATIO } from '@/components/demos/ds/core'
 
 /**
  * How far a visual block breaks out of the text column.
@@ -23,8 +24,7 @@ type CopyBlock = Exclude<ProcessBlock, { kind: 'demo-row' }>
 type RowBlock = Extract<ProcessBlock, { kind: 'demo-row' }>
 
 export function ProcessBlocks({ blocks }: { blocks: ProcessBlock[] }) {
-  // Consecutive copy (text, lists, a collapse) shares a 16px rhythm; a demo
-  // row sits 64px away from the copy around it.
+  // Consecutive copy (text, lists, a collapse) shares a 16px rhythm.
   const grouped: (CopyBlock[] | RowBlock)[] = []
   let run: CopyBlock[] = []
   for (const block of blocks) {
@@ -37,15 +37,35 @@ export function ProcessBlocks({ blocks }: { blocks: ProcessBlock[] }) {
   }
   if (run.length) grouped.push(run)
 
+  // Law of proximity: copy sits close to the picture it introduces, and the
+  // picture is set well apart from whatever copy comes after it. A row with
+  // its own `caption` carries its paragraph underneath instead, as close.
+  // A caption ends its row on copy, so what follows it needs less of a break
+  // than after a bare picture: 32px above the caption and 80px below read as
+  // two unrelated gaps.
+  const spacing = (i: number) => {
+    if (i === 0) return ''
+    const prev = grouped[i - 1]
+    if (Array.isArray(prev)) return 'mt-8'
+    return prev.caption ? 'mt-14' : 'mt-20'
+  }
+
   return (
-    <div className="flex flex-col gap-16">
+    <div className="flex flex-col">
       {grouped.map((item, i) =>
         Array.isArray(item) ? (
-          <div key={i} className="flex flex-col gap-4">
+          <div key={i} className={`flex flex-col gap-4 ${spacing(i)}`}>
             {item.map((block, j) => <CopyItem key={j} block={block} />)}
           </div>
         ) : (
-          <DemoRow key={i} demos={item.demos} />
+          <div key={i} className={spacing(i)}>
+            <DemoRow demos={item.demos} />
+            {item.caption && (
+              <p className="mt-8 text-body-2 text-[var(--color-500)] text-pretty">
+                <Bold text={item.caption} />
+              </p>
+            )}
+          </div>
         )
       )}
     </div>
@@ -89,14 +109,18 @@ function CopyItem({ block }: { block: CopyBlock }) {
  * screenshot stays readable without filling the whole window.
  */
 /**
- * How wide a visual tile may grow: what one of two columns would be, but never
- * narrower than the text column and its bleed, so a tablet does not shrink it.
- * Shared with the case study hero, so the cover and the rows under it match.
+ * How wide a visual tile may grow: the site's one visual width (`--visual` in
+ * globals.css). Shared with the case study hero and the home cards, so every
+ * picture on the site is the same size.
  */
-export const TILE_MAX = 'sm:max-w-[max(41rem,calc((100vw-6rem)/2))]'
+export const TILE_MAX = 'sm:max-w-[var(--visual)]'
 
 /** Out of the text measure to the full width of the window. */
 export const FULL_BLEED = 'relative left-1/2 w-screen -translate-x-1/2 px-5 sm:px-10'
+
+/** A screen on its mat: a hairline and a soft shadow lift it off the mat, the
+ *  way a product shot is presented, rather than printing it flat. */
+export const SCREEN = 'overflow-hidden rounded-[0.25rem] border border-[rgba(5,5,5,0.08)] shadow-[0_1px_2px_rgba(5,5,5,0.05),0_16px_40px_-12px_rgba(5,5,5,0.18)]'
 
 function DemoRow({ demos }: { demos: DemoRowItem[] }) {
   const tile = 'rounded-sm overflow-hidden'
@@ -116,42 +140,66 @@ function DemoRow({ demos }: { demos: DemoRowItem[] }) {
           }
 
           if (typeof item !== 'string' && 'src' in item) {
+            // A crop or a bleed is a deliberate detail of a screen and keeps
+            // its 16:9 window. A whole screen shows whole, at its own shape,
+            // lifted off the mat like every other screen on the site.
+            if (item.crop || item.bleed) {
+              return (
+                // `bleed: 'top-left'`: a crop of the app's corner runs off the
+                // tile's top and left edges, matted only right and below.
+                <div key={j} className={`${tile} ${item.bleed ? 'pr-6 pb-6 sm:pr-10 sm:pb-10' : FRAME_PAD}`} style={tileStyle}>
+                  <div className={frame}>
+                    <ClickableImage
+                      src={item.src}
+                      alt={item.alt}
+                      width={item.width ?? 1340}
+                      height={item.height ?? 821}
+                      className="w-full h-full object-cover"
+                      objectPosition={item.crop ?? 'left top'}
+                    />
+                  </div>
+                </div>
+              )
+            }
+            // A screenshot with its own window frame gets the screens' shape
+            // but not their border: it would draw a second frame round the first.
+            if (item.window) {
+              return (
+                <div key={j} className={`${tile} ${FRAME_PAD}`} style={tileStyle}>
+                  <div className="flex w-full items-center justify-center" style={{ aspectRatio: DS_RATIO }}>
+                    <ClickableImage
+                      src={item.src}
+                      alt={item.alt}
+                      width={item.width ?? 1340}
+                      height={item.height ?? 821}
+                      className="block w-full h-auto"
+                    />
+                  </div>
+                </div>
+              )
+            }
             return (
-              // `bleed: 'top-left'`: a crop of the app's corner runs off the
-              // tile's top and left edges, matted only right and below.
-              <div key={j} className={`${tile} ${item.bleed ? 'pr-3 pb-3 sm:pr-4 sm:pb-4' : 'p-3 sm:p-4'}`} style={tileStyle}>
-                <div className={frame}>
+              <div key={j} className={`${tile} ${FRAME_PAD}`} style={tileStyle}>
+                <div className={SCREEN}>
                   <ClickableImage
                     src={item.src}
                     alt={item.alt}
                     width={item.width ?? 1340}
                     height={item.height ?? 821}
-                    className={`w-full h-full ${item.crop || item.bleed ? 'object-cover' : 'object-contain'}`}
-                    objectPosition={item.crop ?? (item.bleed ? 'left top' : undefined)}
+                    className="block w-full h-auto"
                   />
                 </div>
               </div>
             )
           }
 
-          const { demo, step, responsive } = typeof item === 'string' ? { demo: item, step: undefined, responsive: false } : item
-          if (responsive) {
-            // Takes its own stage's shape, so the layout follows the screen:
-            // the desktop one in a wide tile, the phone one on a phone.
-            return (
-              <div key={j} className={`${tile} p-3 sm:p-4`} style={tileStyle}>
-                <div className="overflow-hidden rounded-[0.125rem]">
-                  <ClickableDemo id={demo} label="Product walkthrough" pinnedScreen={step} variant="inline" />
-                </div>
-              </div>
-            )
-          }
+          // A demo takes its own stage's shape, so the layout follows the
+          // screen: the desktop one in a wide tile, the phone one on a phone.
+          const { demo, step } = typeof item === 'string' ? { demo: item, step: undefined } : item
           return (
-            <div key={j} className={`${tile} p-3 sm:p-4`} style={tileStyle}>
-              <div className={frame}>
-                <div className="w-full">
-                  <ClickableDemo id={demo} label="Product walkthrough" pinnedScreen={step} variant="card" />
-                </div>
+            <div key={j} className={`${tile} ${FRAME_PAD}`} style={tileStyle}>
+              <div className={SCREEN}>
+                <ClickableDemo id={demo} label="Product walkthrough" pinnedScreen={step} variant="inline" />
               </div>
             </div>
           )

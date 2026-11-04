@@ -2,8 +2,9 @@
 
 import { useTarget } from '@/components/demos/demo-cursor'
 import { C, Screen } from '@/components/demos/edrone-tokens'
+import type { DemoVariant } from '@/components/demos/demo-frame'
 import {
-  DESKTOP, Field, Heading, Label, type Metrics, Subtitle,
+  DESKTOP, Field, Heading, Label, type Metrics, MOBILE, Subtitle,
 } from '@/components/demos/signup-ui'
 import type { DemoState } from '@/components/demos/use-demo-script'
 
@@ -36,14 +37,30 @@ export interface StoryMetrics extends Metrics {
  */
 export const STORY_DESKTOP: StoryMetrics = {
   ...DESKTOP,
-  stageW: 1510, stageH: 834,
+  // The site's shared 3:2 stage proportion (ds/core.tsx), so this demo sits in
+  // its tile at the same shape as every other one. Smaller than the app
+  // window's 1510 x 1054 on purpose: a lone form at that size took a third of
+  // the stage and read at 9px once enlarged. Same ratio, about 1.4x the type.
+  stageW: 1060, stageH: 740,
   gapDotsHeading: 20,
   ring: 56, gapRingHeading: 30, gapHeadingSub: 8,
   confetti: 11,
 }
 
-export function metricsForStoryDesktop(): StoryMetrics {
-  return STORY_DESKTOP
+/** The phone layout: `MOBILE` from signup-ui on the shared 390 x 858 stage. */
+export const STORY_PHONE: StoryMetrics = {
+  ...MOBILE,
+  stageW: 390, stageH: 858,
+  gapDotsHeading: 14,
+  ring: 44, gapRingHeading: 22, gapHeadingSub: 6,
+  confetti: 8,
+}
+
+/** The home card always gets the desktop layout; a narrow column, or `phone`,
+ *  gets the phone one, at the breakpoint every demo shares. */
+export function metricsForStoryDesktop(_hostWidth: number, variant: DemoVariant): StoryMetrics {
+  // Desktop everywhere; the phone layout only when asked for (see dsMetrics).
+  return variant === 'phone' ? STORY_PHONE : STORY_DESKTOP
 }
 
 /** The "step 1 of 2" pair the split form gains — absent from the old

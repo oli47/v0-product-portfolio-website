@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useCursorFollow } from '@/components/cursor-follow'
 import { DEMOS } from '@/components/demos/registry'
 import { CardSentence } from '@/components/card-sentence'
+import { FULL_BLEED, SCREEN, TILE_MAX } from '@/components/process-blocks'
 import { content, defaultLang } from '@/lib/content'
 import type { Project } from '@/lib/projects'
 
@@ -37,8 +38,13 @@ export function ProjectRow({ project }: { project: Project }) {
           (freemium 1.78, signup 1.81, contacts 1.84), so a fixed slot could
           only give them equal margins by cropping or padding the screens. A
           few px of height between cards is the invisible side of that trade. */}
-      <div className="overflow-hidden rounded-[0.125rem] bg-[var(--color-000)] p-4 sm:px-6 sm:pt-6 sm:pb-0 transition-colors duration-[400ms] ease-in-out group-hover:bg-[var(--color-100)]">
-        <div className="demo-lift overflow-hidden rounded-[0.125rem]" data-lift={hovered}>
+      {/* Out of the text column to the site's one visual width, the same as
+          every picture inside the case studies. */}
+      {/* The bleed wrapper is window-wide, so only the tile takes the pointer;
+          otherwise the gutters either side would be part of the link. */}
+      <div className={`${FULL_BLEED} pointer-events-none`}>
+      <div className={`pointer-events-auto mx-auto ${TILE_MAX} overflow-hidden rounded-[0.125rem] bg-[var(--color-000)] p-6 sm:px-10 sm:pt-10 sm:pb-0 transition-colors duration-[400ms] ease-in-out group-hover:bg-[var(--color-100)]`}>
+        <div className={`demo-lift ${SCREEN} rounded-b-none border-b-0`} data-lift={hovered}>
           {Demo ? (
             <Demo variant="card" play={hovered} />
           ) : (
@@ -48,11 +54,12 @@ export function ProjectRow({ project }: { project: Project }) {
               width={680}
               height={423}
               quality={95}
-              sizes="(max-width: 640px) 100vw, 514px"
+              sizes="(max-width: 640px) 100vw, 768px"
               className="h-auto w-full"
             />
           )}
         </div>
+      </div>
       </div>
 
       {/* Hover CTA — trails the pointer across the whole card; desktop only,

@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
 import { PageTransition } from "@/components/page-transition";
+import { SmoothScroll } from "@/components/smooth-scroll";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -105,6 +106,7 @@ export default function RootLayout({
           defaultTheme="light"
           disableTransitionOnChange
         >
+          <SmoothScroll />
           <Nav />
           <PageTransition>{children}</PageTransition>
           <Footer />

@@ -1,10 +1,9 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import { DemoFrame, type DemoProps } from '@/components/demos/demo-frame'
-import { C, TYPEFACE } from '@/components/demos/edrone-tokens'
+import type { DemoProps } from '@/components/demos/demo-frame'
+import { DsFrame, DsScreen } from '@/components/demos/ds/core'
 import {
-  AudienceScreen, DashboardScreen, DesignScreen, DetailsScreen, NlRoot, nlMetrics,
+  AppChrome, AudienceScreen, DashboardScreen, DesignScreen, DetailsScreen,
   ResultsDrawer, ScheduledToast, TemplateScreen,
 } from '@/components/demos/newsletter-ui'
 import {
@@ -20,57 +19,8 @@ import type { DemoState, Step } from '@/components/demos/use-demo-script'
  * and the results of the newsletter that went out.
  */
 
-const Frame = ({ script, rest, hold = false, props, children }: {
-  script: Step[]
-  rest: Partial<DemoState>
-  hold?: boolean
-  props: DemoProps
-  /** Gets the state and whether the stage is the phone one. */
-  children: (state: DemoState, phone: boolean) => React.ReactNode
-}) => (
-  <DemoFrame script={script} restState={rest} metrics={nlMetrics} holdLastFrame={hold} ink={C.ink} typeface={TYPEFACE} {...props}>
-    {(state, m) => <NlRoot>{children(state, m.mobile)}</NlRoot>}
-  </DemoFrame>
-)
-
-const FADE_MS = 420
-
-/**
- * A screen that cross-fades into the next one when the script swaps it.
- *
- * The old screen stays mounted under the new one until the new one has faded
- * all the way in, so there is never a frame of white between them. Layers are
- * keyed by screen, which keeps the old one's instance (and its images) as it
- * moves from the top layer to the bottom one rather than remounting it.
- */
-function Screen({ k, children }: { k: number; children: React.ReactNode }) {
-  const current = useRef<{ k: number; node: React.ReactNode }>({ k, node: children })
-  const [leaving, setLeaving] = useState<{ k: number; node: React.ReactNode } | null>(null)
-
-  if (current.current.k !== k) {
-    setLeaving(current.current)
-    current.current = { k, node: children }
-  } else {
-    current.current.node = children
-  }
-
-  useEffect(() => {
-    if (!leaving) return
-    const id = setTimeout(() => setLeaving(null), FADE_MS)
-    return () => clearTimeout(id)
-  }, [leaving])
-
-  const layers = leaving && leaving.k !== k ? [leaving, { k, node: children }] : [{ k, node: children }]
-  return (
-    <>
-      {layers.map((layer) => (
-        <div key={layer.k} className={layer.k === k && leaving ? 'nl-in' : ''} style={{ position: 'absolute', inset: 0 }}>
-          {layer.node}
-        </div>
-      ))}
-    </>
-  )
-}
+const Frame = DsFrame
+const Screen = DsScreen
 
 // ─── 1. Template and design ──────────────────────────────────────────────────
 
@@ -84,8 +34,9 @@ const DESIGN_SCRIPT: Step[] = [
   { kind: 'click', target: 'primary' },
   { kind: 'screen', index: 1 },
   { kind: 'wait', ms: 700 },
-  { kind: 'move', target: 'productsBlock' },
-  { kind: 'wait', ms: 900 },
+  { kind: 'click', target: 'productsBlock' },
+  { kind: 'set', field: 'block', text: '1' },
+  { kind: 'wait', ms: 1100 },
   { kind: 'click', target: 'srcHistory' },
   { kind: 'set', field: 'src', text: 'history' },
   { kind: 'wait', ms: 1800 },
@@ -98,10 +49,11 @@ export function NewsletterDesignDemo(props: DemoProps) {
       {(s, phone) => {
         const picked = Number(s.values.tpl ?? 1)
         const fromHistory = s.values.src === 'history'
+        const selected = s.values.block === '1'
         if (s.screen === 0) {
-          return <Screen k={0}>{phone ? <MTemplateScreen state={s} picked={picked} /> : <TemplateScreen state={s} picked={picked} />}</Screen>
+          return <Screen k={0}>{phone ? <MTemplateScreen state={s} picked={picked} /> : <AppChrome><TemplateScreen state={s} picked={picked} /></AppChrome>}</Screen>
         }
-        return <Screen k={1}>{phone ? <MDesignScreen state={s} fromHistory={fromHistory} /> : <DesignScreen state={s} fromHistory={fromHistory} />}</Screen>
+        return <Screen k={1}>{phone ? <MDesignScreen state={s} fromHistory={fromHistory} selected={selected} /> : <DesignScreen state={s} fromHistory={fromHistory} selected={selected} />}</Screen>
       }}
     </Frame>
   )
@@ -127,8 +79,8 @@ export function NewsletterAudienceDemo(props: DemoProps) {
   return (
     <Frame script={AUDIENCE_SCRIPT} rest={AUDIENCE_REST} props={props}>
       {(s, phone) => {
-        const Audience = phone ? MAudienceScreen : AudienceScreen
-        return <Audience state={s} engage={s.values.engage !== '0'} />
+        const engage = s.values.engage !== '0'
+        return phone ? <MAudienceScreen state={s} engage={engage} /> : <AppChrome><AudienceScreen state={s} engage={engage} /></AppChrome>
       }}
     </Frame>
   )
@@ -148,6 +100,8 @@ const DETAILS_SCRIPT: Step[] = [
   { kind: 'set', field: 'look', text: '' },
   { kind: 'click', target: 'primary' },
   { kind: 'screen', index: 1 },
+  // Off the button it pressed, which is "New newsletter" on the dashboard.
+  { kind: 'move', target: 'card0' },
   ...[7, 6, 5, 4].flatMap((n): Step[] => [
     { kind: 'wait', ms: 1000 },
     { kind: 'set', field: 'cd', text: String(n) },
@@ -161,15 +115,15 @@ export function NewsletterDetailsDemo(props: DemoProps) {
     <Frame script={DETAILS_SCRIPT} rest={DETAILS_REST} hold props={props}>
       {(s, phone) => {
         if (s.screen === 0) {
-          const Details = phone ? MDetailsScreen : DetailsScreen
-          return <Screen k={0}><Details state={s} looking={s.values.look || null} /></Screen>
+          const looking = s.values.look || null
+          return <Screen k={0}>{phone ? <MDetailsScreen state={s} looking={looking} /> : <AppChrome><DetailsScreen state={s} looking={looking} /></AppChrome>}</Screen>
         }
-        const Dashboard = phone ? MDashboardScreen : DashboardScreen
-        const Toast = phone ? MScheduledToast : ScheduledToast
+        const seconds = Number(s.values.cd ?? 8)
         return (
           <Screen k={1}>
-            <Dashboard state={s} scheduled />
-            <Toast seconds={Number(s.values.cd ?? 8)} />
+            {phone
+              ? <><MDashboardScreen state={s} scheduled /><MScheduledToast seconds={seconds} /></>
+              : <AppChrome><DashboardScreen state={s} scheduled /><ScheduledToast seconds={seconds} /></AppChrome>}
           </Screen>
         )
       }}
@@ -201,10 +155,9 @@ export function NewsletterResultsDemo(props: DemoProps) {
           </>
         )
         : (
-          <>
+          <AppChrome overlay={<ResultsDrawer open={s.screen === 1} state={s} />}>
             <DashboardScreen state={s} />
-            <ResultsDrawer open={s.screen === 1} state={s} />
-          </>
+          </AppChrome>
         )}
     </Frame>
   )
@@ -224,7 +177,10 @@ const FLOW_SCRIPT: Step[] = [
   { kind: 'wait', ms: 900 },
   { kind: 'click', target: 'primary' },
   { kind: 'screen', index: 1 },
-  { kind: 'wait', ms: 500 },
+  { kind: 'wait', ms: 400 },
+  { kind: 'click', target: 'productsBlock' },
+  { kind: 'set', field: 'block', text: '1' },
+  { kind: 'wait', ms: 600 },
   { kind: 'click', target: 'srcHistory' },
   { kind: 'set', field: 'src', text: 'history' },
   { kind: 'wait', ms: 1000 },
@@ -248,7 +204,8 @@ const FLOW_SCRIPT: Step[] = [
   { kind: 'set', field: 'look', text: '' },
   { kind: 'click', target: 'primary' },
   { kind: 'screen', index: 4 },
-  { kind: 'wait', ms: 1000 },
+  { kind: 'move', target: 'card0' },
+  { kind: 'wait', ms: 520 },
   { kind: 'set', field: 'cd', text: '7' },
   { kind: 'wait', ms: 1000 },
   { kind: 'set', field: 'cd', text: '6' },
@@ -271,30 +228,40 @@ export function NewsletterFlowDemo(props: DemoProps) {
         const picked = Number(s.values.tpl ?? 1)
         switch (s.screen) {
           case 0:
-            return <Screen k={0}>{phone ? <MTemplateScreen state={s} picked={picked} /> : <TemplateScreen state={s} picked={picked} />}</Screen>
+            return <Screen k={0}>{phone ? <MTemplateScreen state={s} picked={picked} /> : <AppChrome><TemplateScreen state={s} picked={picked} /></AppChrome>}</Screen>
           case 1: {
             const Design = phone ? MDesignScreen : DesignScreen
-            return <Screen k={1}><Design state={s} fromHistory={s.values.src === 'history'} /></Screen>
+            return <Screen k={1}><Design state={s} fromHistory={s.values.src === 'history'} selected={s.values.block === '1'} /></Screen>
           }
           case 2: {
-            const Audience = phone ? MAudienceScreen : AudienceScreen
-            return <Screen k={2}><Audience state={s} engage={s.values.engage !== '0'} /></Screen>
+            const engage = s.values.engage !== '0'
+            return <Screen k={2}>{phone ? <MAudienceScreen state={s} engage={engage} /> : <AppChrome><AudienceScreen state={s} engage={engage} /></AppChrome>}</Screen>
           }
           case 3: {
-            const Details = phone ? MDetailsScreen : DetailsScreen
-            return <Screen k={3}><Details state={s} looking={s.values.look || null} /></Screen>
+            const looking = s.values.look || null
+            return <Screen k={3}>{phone ? <MDetailsScreen state={s} looking={looking} /> : <AppChrome><DetailsScreen state={s} looking={looking} /></AppChrome>}</Screen>
           }
           case 4: {
-            const Dashboard = phone ? MDashboardScreen : DashboardScreen
-            const Toast = phone ? MScheduledToast : ScheduledToast
-            return <Screen k={4}><Dashboard state={s} scheduled /><Toast seconds={Number(s.values.cd ?? 8)} /></Screen>
+            const seconds = Number(s.values.cd ?? 8)
+            return (
+              <Screen k={4}>
+                {phone
+                  ? <><MDashboardScreen state={s} scheduled /><MScheduledToast seconds={seconds} /></>
+                  : <AppChrome><DashboardScreen state={s} scheduled /><ScheduledToast seconds={seconds} /></AppChrome>}
+              </Screen>
+            )
           }
           default: {
             // 5 and 6 share one mounted list, so the drawer slides over it
             // rather than the whole screen fading.
-            const Dashboard = phone ? MDashboardScreen : DashboardScreen
-            const Drawer = phone ? MResultsDrawer : ResultsDrawer
-            return <Screen k={5}><Dashboard state={s} /><Drawer open={s.screen === 6} state={s} /></Screen>
+            const open = s.screen === 6
+            return (
+              <Screen k={5}>
+                {phone
+                  ? <><MDashboardScreen state={s} /><MResultsDrawer open={open} state={s} /></>
+                  : <AppChrome overlay={<ResultsDrawer open={open} state={s} />}><DashboardScreen state={s} /></AppChrome>}
+              </Screen>
+            )
           }
         }
       }}

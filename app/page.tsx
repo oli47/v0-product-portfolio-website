@@ -170,7 +170,7 @@ function ContactBar() {
 
 export default function Home() {
   return (
-    <main id="main-content" className="min-h-screen bg-[var(--background)]">
+    <main id="main-content" className="min-h-screen bg-[var(--background)] overflow-x-clip">
       <div className="max-w-[var(--measure)] mx-auto px-5 pt-[10rem] pb-24">
 
         {/* ── Hero ── */}

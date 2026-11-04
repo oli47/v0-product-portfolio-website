@@ -1,16 +1,13 @@
 'use client'
 
-import {
-  Dashboard, IDENTIFICATION_STEPS, IDENTIFICATION_TILES, IdentificationPanel, SectionTitle,
-  TileRow, Title,
-} from '@/components/demos/dashboard-ui'
+import { ContactsScreen, MContactsScreen } from '@/components/demos/contacts-ui'
+import { AppWindow, DsRoot, DsScreen, Park } from '@/components/demos/ds/core'
 import { DemoFrame, type DemoProps } from '@/components/demos/demo-frame'
-import { useTarget } from '@/components/demos/demo-cursor'
 import { C, TYPEFACE } from '@/components/demos/edrone-tokens'
 import {
-  Action, AppFrame, AutomationCard, type AutomationData, CardGrid, CoachMark, type CoachStep,
+  Action, AutomationCard, type AutomationData, CardGrid, CoachMark, type CoachStep,
   Confetti, ConnectedScreen, CONTINUE, GRID, INTEGRATE, IntegrateScreen, type Metrics, metricsFor,
-  Page, PageHeader, PlusMark, PopupCard, PreparingScreen, ReportMark, TabRow,
+  Page, PageHeader, PopupCard, PreparingScreen, TabRow,
 } from '@/components/demos/freemium-ui'
 import type { DemoState, Step } from '@/components/demos/use-demo-script'
 
@@ -37,7 +34,7 @@ import type { DemoState, Step } from '@/components/demos/use-demo-script'
  *
  * Rebuilt from freemiumgif1-4.png, which now live only in git history (see the
  * commit that deleted them). Step 3 is not rebuilt at all: it is the contacts
- * screen from `dashboard-ui.tsx`, on a stage of exactly the same size.
+ * screen from `contacts-ui.tsx`, on the same DS stage.
  */
 
 // ─── Screens ─────────────────────────────────────────────────────────────────
@@ -51,14 +48,13 @@ const INTEGRATE_SCREEN = 3
 const PREPARING = 4
 const CONNECTED = 5
 
-/** The one card's toggle the script flips, and the field it marks. */
-const SWITCH = 'switch'
-const OFF = 'off'
+/** The rail icon lit for each screen's section of the app. */
+const RAIL_ICON: Record<number, string> = { [POPUPS]: 'app-window', [CONTACTS]: 'users' }
 
 // ─── Step 1: Automations ─────────────────────────────────────────────────────
 
 /** What a fresh account has earned. Every card says it, so it is written once. */
-const NO_REVENUE = '+0,00 zł'
+const NO_REVENUE = '+0.00 zł'
 
 /**
  * Seven automations, all on.
@@ -76,8 +72,8 @@ export const AUTOMATIONS: AutomationData[] = [
     art: {
       photo: '/images/freemium/restore.jpg',
       from: '#4A2C1C', to: '#140A06', ink: '#D7F26E',
-      lines: ['-40% NA CO', 'DRUGĄ SZTUKĘ'],
-      heading: 'Wracamy z czymś dla Ciebie', body: 'Druga sztuka 40% taniej — na wszystko, co ostatnio oglądałaś w naszym sklepie.', cta: 'ZOBACZ WYBÓR',
+      lines: ['-40% ON YOUR', 'SECOND ITEM'],
+      heading: 'We saved something for you', body: 'Your second item is 40% off, on everything you looked at recently.', cta: 'SEE THE PICKS',
     },
   },
   {
@@ -86,15 +82,15 @@ export const AUTOMATIONS: AutomationData[] = [
     revenue: NO_REVENUE,
     art: {
       photo: '/images/freemium/cart.jpg', from: '#4A4E57', to: '#1C1F25', ink: '#F2F2EE',
-      heading: 'Twój koszyk czeka', body: 'Zostawiłaś w nim kilka rzeczy. Trzymamy je dla Ciebie jeszcze przez 48 godzin.', cta: 'DOKOŃCZ ZAKUPY' },
+      heading: 'Your cart is waiting', body: 'You left a few things in it. We will keep them for you for another 48 hours.', cta: 'FINISH CHECKOUT' },
   },
   {
-    title: 'Personalized product recommendations',
+    title: 'Product recommendations',
     body: 'Suggest relevant items based on browsing history and past purchases.',
     revenue: NO_REVENUE,
     art: {
       photo: '/images/freemium/recommendations.jpg', from: '#254842', to: '#0B1A18', ink: '#D7F26E',
-      heading: 'Wybrane dla Ciebie', body: 'Wybraliśmy je na podstawie tego, co ostatnio oglądałaś i kupowałaś u nas.', cta: 'ZOBACZ POLECANE' },
+      heading: 'Picked for you', body: 'We chose these based on what you recently viewed and bought from us.', cta: 'SEE YOUR PICKS' },
   },
   {
     title: 'Boost loyalty',
@@ -103,8 +99,8 @@ export const AUTOMATIONS: AutomationData[] = [
     art: {
       photo: '/images/freemium/loyalty.jpg',
       from: '#2A5C64', to: '#123036', ink: '#D7F26E',
-      eyebrow: "Women's day", lines: ['-20%', 'OD 200 ZŁ'], note: 'z kodem BOLDER',
-      heading: 'Dzień Kobiet w ANIA KRUK', body: 'Z okazji Dnia Kobiet -20% przy zakupach od 200 zł. Wpisz kod BOLDER przy kasie.', cta: 'ODBIERZ RABAT',
+      eyebrow: "Women's day", lines: ['-20%', 'OVER 200 ZŁ'], note: 'with code BOLDER',
+      heading: "Women's Day at ANIA KRUK", body: "For Women's Day, -20% on orders over 200 zł. Enter code BOLDER at checkout.", cta: 'GET THE DISCOUNT',
     },
   },
   {
@@ -114,8 +110,8 @@ export const AUTOMATIONS: AutomationData[] = [
     art: {
       photo: '/images/freemium/winback.jpg',
       from: '#B4441C', to: '#5A1D0A', ink: '#FFE9C7',
-      lines: ['-20% NA BIŻUTERIĘ', 'ZE ZŁOTA'], note: 'Tylko do niedzieli!',
-      heading: 'Dawno Cię tu nie było', body: 'Wróć po coś dla siebie: -20% na całą biżuterię ze złota, tylko do niedzieli.', cta: 'WRÓĆ DO NAS',
+      lines: ['-20% ON GOLD', 'JEWELLERY'], note: 'Until Sunday only!',
+      heading: "It's been a while", body: 'Come back for something just for you. -20% on all gold jewellery, until Sunday only.', cta: 'COME BACK',
     },
   },
   {
@@ -125,7 +121,7 @@ export const AUTOMATIONS: AutomationData[] = [
     art: {
       photo: '/images/freemium/welcome.jpg',
       from: '#3F6BBE', to: '#16306A', ink: '#FFFFFF',
-      heading: 'Miło Cię tu widzieć', body: 'Na dobry początek -20% przy zakupach od 200 zł. Kod znajdziesz poniżej.', cta: 'ODBIERZ KOD',
+      heading: 'Good to see you here', body: 'To get you started, -20% on orders over 200 zł. Your code is below.', cta: 'GET THE CODE',
     },
   },
   {
@@ -133,8 +129,8 @@ export const AUTOMATIONS: AutomationData[] = [
     body: 'Send a birthday message with an offer worth opening.',
     revenue: NO_REVENUE,
     art: {
-      photo: '/images/freemium/birthday.jpg', from: '#5B2A55', to: '#200E20', ink: '#F2D7EE', lines: ['-15%', 'NA URODZINY'],
-      heading: 'Wszystkiego najlepszego!', body: 'Mamy dla Ciebie -15% na wszystko. Prezent jest ważny przez cały tydzień.', cta: 'ODBIERZ PREZENT' },
+      photo: '/images/freemium/birthday.jpg', from: '#5B2A55', to: '#200E20', ink: '#F2D7EE', lines: ['-15%', 'FOR YOUR BIRTHDAY'],
+      heading: 'Happy birthday!', body: 'Here is -15% on everything. Your gift is valid for the whole week.', cta: 'GET YOUR GIFT' },
   },
 ]
 
@@ -146,7 +142,6 @@ export const AUTOMATIONS: AutomationData[] = [
  * the one thing that genuinely differs between a case study about the feature
  * and a walkthrough of a fresh signup.
  */
-const EMPTY_TILES = IDENTIFICATION_TILES.map((tile) => ({ ...tile, value: 0, delta: '0%' }))
 
 /**
  * And its schedule, on the same account.
@@ -156,10 +151,6 @@ const EMPTY_TILES = IDENTIFICATION_TILES.map((tile) => ({ ...tile, value: 0, del
  * the whole sequence is still ahead of it — the first send three days out, and
  * every one after it thirty days behind the last.
  */
-const EMPTY_SCHEDULE = IDENTIFICATION_STEPS.map((step, i) => ({
-  ...step,
-  status: `Send in ${3 + i * 30} days`,
-}))
 
 // ─── The walkthrough ─────────────────────────────────────────────────────────
 
@@ -267,17 +258,6 @@ const SCRIPT: Step[] = [
   { kind: 'screen', index: AUTOMATIONS_SCREEN },
   { kind: 'wait',   ms: 1300 },
 
-  // The argument in miniature: someone disagrees with one of the seven, and
-  // disagreeing is a click — the toggle off, a hold to read the Inactive badge,
-  // and one click back, because everything is on by default and the walkthrough
-  // is about the store it will belong to, not about one stubborn card.
-  { kind: 'click', target: SWITCH },
-  { kind: 'set',   field: OFF, text: '1' },
-  { kind: 'wait',  ms: 950 },
-  { kind: 'click', target: SWITCH },
-  { kind: 'set',   field: OFF, text: '' },
-  { kind: 'wait',  ms: 250 },
-
   // Down into the cards to finish the second row, then back up to the button.
   // The grid follows the pointer down and eases back on its own once it leaves,
   // so the rest of the walkthrough runs without the page moving again.
@@ -300,7 +280,8 @@ const SCRIPT: Step[] = [
   { kind: 'set',   field: CONNECTING, text: '1' },
   { kind: 'wait',  ms: 850 },
   { kind: 'screen', index: CONNECTED },
-  { kind: 'wait',  ms: 2600 },
+  { kind: 'move',  target: 'park' },
+  { kind: 'wait',  ms: 2120 },
 ]
 
 /**
@@ -316,7 +297,7 @@ const REST: Partial<DemoState> = { screen: AUTOMATIONS_SCREEN }
 export function FreemiumDemo(props: DemoProps) {
   return (
     <DemoFrame script={SCRIPT} restState={REST} metrics={metricsFor} ink={C.ink} typeface={TYPEFACE} holdLastFrame {...props}>
-      {(state, m) => {
+      {(state, m) => <DsRoot>{((): React.ReactNode => {
         // The card belongs to the walkthrough, and the two screens either side
         // of it are not part of the walkthrough.
         const step = STEPS[state.screen]
@@ -347,43 +328,37 @@ export function FreemiumDemo(props: DemoProps) {
 
         return (
           <>
-            <AppFrame m={m}>
-              {/* Keyed so `demo-screen-in` replays on every advance. Only the
-                  screen is keyed: the chrome around it and the coach-mark over
-                  it sit outside, and neither is remounted — which is what keeps
-                  the card from fading and shifting with the page it is talking
-                  about. */}
-              <div key={state.screen} className="h-full w-full">
-                {state.screen === AUTOMATIONS_SCREEN && <Automations state={state} m={m} />}
-                {state.screen === POPUPS && <Popups m={m} />}
-                {state.screen === CONTACTS && <Contacts state={state} m={m} />}
-                {state.screen === INTEGRATE_SCREEN && (
-                  <Integrate connecting={state.values[CONNECTING] === '1'} state={state} m={m} />
-                )}
-                {state.screen === CONNECTED && (
-                  <Page m={m} centre>
-                    <ConnectedScreen m={m} />
-                  </Page>
-                )}
-              </div>
-
-              {step && (
-                <CoachMark
-                  step={step}
-                  index={state.screen}
-                  total={STEPS.length}
-                  state={state}
-                  m={m}
-                />
-              )}
-            </AppFrame>
+            {(() => {
+              const screen = (
+                <>
+                  {/* Cross-fades on every advance; the coach-mark over it sits
+                      outside, so it never fades with the page it talks about. */}
+                  <DsScreen k={state.screen}>
+                    {state.screen === AUTOMATIONS_SCREEN && <Automations state={state} m={m} />}
+                    {state.screen === POPUPS && <Popups m={m} />}
+                    {state.screen === CONTACTS && <Contacts state={state} m={m} />}
+                    {state.screen === INTEGRATE_SCREEN && (
+                      <Integrate connecting={state.values[CONNECTING] === '1'} state={state} m={m} />
+                    )}
+                    {state.screen === CONNECTED && (
+                      <Page m={m} centre>
+                        <ConnectedScreen m={m} />
+                      </Page>
+                    )}
+                  </DsScreen>
+                  {step && <CoachMark step={step} index={state.screen} total={STEPS.length} state={state} m={m} />}
+                </>
+              )
+              return m.mobile ? screen : <AppWindow active={RAIL_ICON[state.screen] ?? 'workflow'}>{screen}</AppWindow>
+            })()}
 
             {/* Over the whole window, chrome included: the store connecting is
                 the application's news, not one screen's. */}
             {state.screen === CONNECTED && <Confetti m={m} />}
+            {state.screen === CONNECTED && <Park x="64%" y="80%" />}
           </>
         )
-      }}
+      })()}</DsRoot>}
     </DemoFrame>
   )
 }
@@ -396,35 +371,14 @@ const TABS = [
   { label: 'Inactive', count: 10 },
 ]
 
-/**
- * The card whose toggle the script flips, by layout.
- *
- * It has to be a card the cursor can reach: on the grid, clear of the coach-mark
- * on the automations step. A four-column desktop grid puts anything past the
- * second column under the 402px coach card, so the second card it is; a phone
- * has one column and a coach sheet across the bottom, so its first card.
- */
-const scriptedIndex = (mobile: boolean) => (mobile ? 0 : 2)
-
 const Automations = ({ state, m }: { state: DemoState; m: Metrics }) => {
-  const scripted = scriptedIndex(m.mobile)
-  const switchRef = useTarget(SWITCH)
-  const off = state.values[OFF] === '1'
-
   return (
     <Page m={m}>
       <PageHeader title="Automations" m={m} />
       <TabRow m={m} style={{ marginTop: m.gapHeaderTabs }} toggleRight tabs={TABS} />
       <CardGrid lifted={state.cursor === GRID} m={m} style={{ marginTop: m.gapTabsGrid }}>
-        {AUTOMATIONS.map((a, i) => (
-          <AutomationCard
-            key={a.title}
-            data={a}
-            m={m}
-            on={i === scripted ? !off : true}
-            pressed={i === scripted && state.pressed === SWITCH}
-            switchRef={i === scripted ? switchRef : undefined}
-          />
+        {AUTOMATIONS.map((a) => (
+          <AutomationCard key={a.title} data={a} m={m} />
         ))}
       </CardGrid>
     </Page>
@@ -437,18 +391,18 @@ const Popups = ({ m }: { m: Metrics }) => (
       title="Pop-ups"
       m={m}
       actions={
-        <span style={{ gap: m.actionGap }} className="flex items-center">
+        <>
           {/* A phone header holds one action, and it is not the one that opens a
               report. The desktop keeps both, as the product does. */}
           {!m.mobile && (
-            <Action tone="plain" icon={<ReportMark size={Math.round(m.actionFont * 1.05)} />} m={m}>
+            <Action tone="plain" icon="chart-line" m={m}>
               Reports
             </Action>
           )}
-          <Action tone="yellow" icon={<PlusMark size={Math.round(m.actionFont * 1.05)} />} m={m}>
-            New pop-up
+          <Action tone="yellow" icon="plus" m={m}>
+            {m.mobile ? 'New' : 'New pop-up'}
           </Action>
-        </span>
+        </>
       }
     />
     <TabRow
@@ -465,30 +419,14 @@ const Popups = ({ m }: { m: Metrics }) => (
 /**
  * Step 3, which is not built here.
  *
- * `dashboard-ui.tsx` renders the contacts screen for its own case study, and the
+ * `contacts-ui.tsx` renders the contacts screen for its own case study, and the
  * freemium walkthrough passes through the same screen on the way to integration.
  * One sequence rather than the two the contacts demo shows: this is a fresh
  * account, and the second sequence is also the half of the screen the coach-mark
  * would be sitting on.
  */
-const Contacts = ({ state, m }: { state: DemoState; m: Metrics }) => (
-  <Dashboard m={m.dash}>
-    <Title m={m.dash}>Contacts activation</Title>
-    <TileRow
-      tiles={EMPTY_TILES}
-      run={state.run}
-      m={m.dash}
-      style={{ marginTop: m.dash.gapTitleTiles }}
-    />
-    <SectionTitle m={m.dash} style={{ marginTop: m.dash.gapTilesSection }}>Sequences</SectionTitle>
-    <IdentificationPanel
-      steps={EMPTY_SCHEDULE}
-      state={state}
-      m={m.dash}
-      style={{ marginTop: m.dash.gapSectionPanel }}
-    />
-  </Dashboard>
-)
+const Contacts = ({ state, m }: { state: DemoState; m: Metrics }) =>
+  m.mobile ? <MContactsScreen state={state} fresh /> : <ContactsScreen state={state} fresh />
 
 const Integrate = ({ connecting, state, m }: {
   connecting: boolean

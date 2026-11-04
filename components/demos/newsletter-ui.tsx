@@ -1,157 +1,20 @@
 'use client'
 
-import { useTarget } from '@/components/demos/demo-cursor'
-import type { MetricsFor, StageMetrics } from '@/components/demos/demo-frame'
-import { NL_CSS, NL_ICONS } from '@/components/demos/newsletter-styles'
+import { AppWindow, Button, Chip, Drawer, Icon, Kpi, Mark, Ok, Page, PageHead, Status, T, Tabs, Up, ViewToggle, count } from '@/components/demos/ds/core'
+import { type Hero, IMG, Mail, SALE } from '@/components/demos/ds/mail'
 import type { DemoState } from '@/components/demos/use-demo-script'
 
 /**
- * The redesigned newsletter flow, as coded screens for the four Solution demos.
- *
- * Ported one to one from screens/newsletter.html, the file the static nl-*.png
- * renders come from, so the demos and the screenshots are the same design. The
- * stage is the app's content box only (1846 × 1002), like every edrone demo:
- * no icon rail, no top bar.
+ * The redesigned newsletter flow, as coded screens for the four Solution demos,
+ * built on the demo design system (ds/). Ported from screens/newsletter.html,
+ * the file the static nl-*.png renders came from. Every screen sits in the app
+ * window except the Design step, which takes the full screen like the editor.
  *
  * Everything here is a `div`. Nothing may be focusable inside a demo.
  */
 
-export type NlMetrics = StageMetrics
-
-/** Same breakpoint and phone stage as the other edrone demos. */
-const MOBILE_BREAKPOINT = 520
-const DESKTOP: NlMetrics = { mobile: false, stageW: 1846, stageH: 1002 }
-const PHONE: NlMetrics = { mobile: true, stageW: 390, stageH: 858 }
-
-/** The home card always takes the desktop layout: a portrait phone cannot fill
- *  a landscape slot. Everywhere else a narrow column gets the phone layout,
- *  re-laid out in newsletter-mobile.tsx rather than scaled down. */
-export const nlMetrics: MetricsFor<NlMetrics> = (hostWidth, variant) => {
-  if (variant === 'phone') return PHONE
-  return variant !== 'card' && hostWidth > 0 && hostWidth < MOBILE_BREAKPOINT ? PHONE : DESKTOP
-}
-
-export const IMG = '/images/freemium/'
-
-// ─── Primitives ──────────────────────────────────────────────────────────────
-
-export function Icon({ n, style, className = '' }: { n: string; style?: React.CSSProperties; className?: string }) {
-  return (
-    <svg
-      className={`lucide ${className}`}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.6}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      style={style}
-    >
-      {NL_ICONS[n].map(([tag, attrs], i) => {
-        const Tag = tag as 'path'
-        return <Tag key={i} {...attrs} />
-      })}
-    </svg>
-  )
-}
-
-/** A div the cursor can aim at, drawn pressed while the script holds it down. */
-export function T({ name, state, className = '', style, children }: {
-  name: string
-  state: DemoState
-  className?: string
-  style?: React.CSSProperties
-  children?: React.ReactNode
-}) {
-  const ref = useTarget(name)
-  return (
-    <div ref={ref} className={`tg ${className} ${state.pressed === name ? 'pr' : ''}`} style={style}>
-      {children}
-    </div>
-  )
-}
-
-/** The root every screen sits in: the scoped stylesheet and its tokens. */
-export function NlRoot({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="nlx">
-      {/* As raw HTML: as a text child React escapes the quotes on the server
-          but not in the browser, and hydration fails on the mismatch. */}
-      <style dangerouslySetInnerHTML={{ __html: NL_CSS }} />
-      {children}
-    </div>
-  )
-}
-
-export const Mark = ({ w, h, color = '#1b1b1b' }: { w: number; h: number; color?: string }) => (
-  <span className="ak" style={{ width: w, height: h, color }} />
-)
-
-// ─── The email ───────────────────────────────────────────────────────────────
-
-export interface Hero {
-  img: string; pos: string; t: string[]; dark?: boolean
-  /** The block under the hero: heading, one line, button. Defaults to the sale. */
-  copy?: [string, string, string]
-}
-
-const SALE_COPY: [string, string, string] = ['-20% ON GOLD', 'Only until Sunday, on everything you loved this season.', 'SHOP THE SALE']
-
-export const SALE: Hero = { img: 'loyalty.jpg', pos: '70% 50%', t: ['WINTER', 'SALE'] }
-
-const PRODUCTS: [string, string, string][] = [
-  ['8% 70%', 'Gold hoop earrings', '189 zł'],
-  ['50% 40%', 'Medallion necklace', '349 zł'],
-  ['94% 55%', 'Silver hoops', '169 zł'],
-]
-
-export function Mail({ w, hero = SALE, selected = false }: { w: number; hero?: Hero; selected?: boolean }) {
-  const s = w / 560
-  return (
-    <div className="mail" style={{ width: w }}>
-      <div className="logo" style={{ padding: `${14 * s}px 0 ${10 * s}px` }}><Mark w={66 * s} h={44 * s} /></div>
-      <div className="nav" style={{ fontSize: 9 * s }}>
-        <span>NEW IN</span><span>RINGS</span><span>EARRINGS</span><span>NECKLACES</span><span>SALE</span>
-      </div>
-      <div
-        className={`hero ${hero.dark ? 'dark' : ''}`}
-        style={{ height: 250 * s, backgroundImage: `url(${IMG}${hero.img})`, backgroundPosition: hero.pos }}
-      >
-        <div className="ttl" style={{ fontSize: 40 * s }}>
-          {hero.t.map((line, i) => <div key={i}>{line}</div>)}
-        </div>
-      </div>
-      <div className="copy" style={{ padding: `${16 * s}px 10% ${6 * s}px` }}>
-        <h3 style={{ fontSize: 20 * s }}>{(hero.copy ?? SALE_COPY)[0]}</h3>
-        <p style={{ fontSize: 12 * s }}>{(hero.copy ?? SALE_COPY)[1]}</p>
-        <span className="cta" style={{ fontSize: 11 * s, padding: `${11 * s}px ${22 * s}px`, width: 'max-content', margin: `${12 * s}px auto ${4 * s}px` }}>{(hero.copy ?? SALE_COPY)[2]}</span>
-      </div>
-      <div className={selected ? 'sel' : ''} style={{ margin: `${18 * s}px ${selected ? 14 : 0}px 0` }}>
-        {selected && (
-          <>
-            <div className="tag" style={{ fontSize: Math.max(10, 12 * s) }}><Icon n="tag" />Products</div>
-            <div className="tools"><Icon n="arrow-up" /><Icon n="arrow-down" /><Icon n="copy" /><Icon n="trash-2" /></div>
-          </>
-        )}
-        <div style={{ textAlign: 'center', fontSize: 13 * s, fontWeight: 600, letterSpacing: 1, paddingTop: 10 * s }}>PICKED FOR YOU</div>
-        <div className="prods" style={{ gap: 10 * s, padding: `${14 * s}px 6%` }}>
-          {PRODUCTS.map(([bp, n, p]) => (
-            <div className="prod" key={n}>
-              <div className="img" style={{ backgroundImage: `url(${IMG}cart.jpg)`, backgroundPosition: bp }} />
-              <div className="n" style={{ fontSize: 11 * s }}>{n}</div>
-              <div className="p" style={{ fontSize: 11 * s }}>{p}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="mfoot" style={{ padding: `${22 * s}px ${30 * s}px ${40 * s}px`, fontSize: 10 * s, lineHeight: 1.6 }}>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 30 * s, letterSpacing: 1, color: '#2b2622' }}>
-          <span>FREE DELIVERY FROM 200 ZŁ</span><span>30 DAYS TO RETURN</span><span>GIFT WRAPPING</span>
-        </div>
-      </div>
-    </div>
-  )
-}
+export { AppWindow as AppChrome, Icon, Mark, Ok, T, Up, count }
+export { type Hero, IMG, Mail, SALE }
 
 /** The preview pane: device switch, and the email as it lands in an inbox. */
 function Preview({ hero, empty = false }: { hero?: Hero; empty?: boolean }) {
@@ -281,7 +144,9 @@ export function TemplateScreen({ state, picked }: { state: DemoState; picked: nu
 
 // ─── 2. Design ───────────────────────────────────────────────────────────────
 
-export function DesignScreen({ state, fromHistory }: { state: DemoState; fromHistory: boolean }) {
+/** `selected` is whether the products block has been clicked: the outline
+ *  and its settings only show once it has, as in any block editor. */
+export function DesignScreen({ state, fromHistory, selected }: { state: DemoState; fromHistory: boolean; selected: boolean }) {
   const Toggle = ({ on, label }: { on: boolean; label: string }) => (
     <div className="row" style={{ gap: 10, fontSize: 15, marginBottom: 10 }}><div className={`toggle ${on ? 'on' : ''}`} />{label}</div>
   )
@@ -294,7 +159,7 @@ export function DesignScreen({ state, fromHistory }: { state: DemoState; fromHis
             <div className="on"><Icon n="monitor" /></div><div><Icon n="tablet" /></div><div><Icon n="smartphone" /></div>
           </div>
           <T name="productsBlock" state={state} style={{ position: 'absolute', left: '50%', top: -210, transform: 'translateX(-50%)', width: 680, boxShadow: '0 1px 3px rgba(0,0,0,.06)' }}>
-            <Mail w={680} selected />
+            <Mail w={680} selected={selected} />
           </T>
         </div>
         <div className="tabsv">
@@ -305,6 +170,7 @@ export function DesignScreen({ state, fromHistory }: { state: DemoState; fromHis
           <div><Icon n="cloud-upload" />Uploads</div>
         </div>
         <div className="panel">
+          <div style={{ opacity: selected ? 1 : 0, transition: 'opacity 300ms ease' }}>
           <div className="row" style={{ justifyContent: 'space-between', marginBottom: 20 }}>
             <div className="row" style={{ gap: 10 }}>
               <span className="chip blue"><Icon n="tag" />Block</span><span style={{ fontSize: 22, fontWeight: 500 }}>Products</span>
@@ -332,6 +198,7 @@ export function DesignScreen({ state, fromHistory }: { state: DemoState; fromHis
           <Toggle on label="Price" />
           <Toggle on={false} label="Old price" />
           <Toggle on={false} label="Buy button" />
+          </div>
         </div>
       </div>
     </>
@@ -342,9 +209,6 @@ export function DesignScreen({ state, fromHistory }: { state: DemoState; fromHis
 
 export const BASE = 154298
 export const ENGAGE = 812
-/** 155 110: a space between thousands, built by hand because `toLocaleString`
- *  picks a different space on the server than in the browser. */
-export const count = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
 
 export function AudienceScreen({ state, engage }: { state: DemoState; engage: boolean }) {
   const total = count(BASE + (engage ? ENGAGE : 0))
@@ -421,7 +285,6 @@ export function ResendOn({ compact = false }: { compact?: boolean }) {
   )
 }
 
-export const Ok = () => <span className="okc"><Icon n="check" /></span>
 
 export const DETAIL_BLOCKS = ['dSender', 'dSubject', 'dWhen', 'dAudience'] as const
 
@@ -512,14 +375,14 @@ function NewsletterCard({ c, state, name }: { c: Card; state: DemoState; name: s
       <div className="foot">
         {c.st === 'sent' && (
           <>
-            <span className="pair"><span className="chip green"><Icon n="send" />Sent</span><span className="chip white">{c.rev}</span></span>
+            <Status label="Sent" icon="send" value={c.rev} />
             <span className="when">{c.w}</span>
           </>
         )}
-        {c.st === 'draft' && <span className="chip grey"><Icon n="pencil" />Draft</span>}
+        {c.st === 'draft' && <Chip icon="pencil">Draft</Chip>}
         {c.st === 'sched' && (
           <>
-            <span className="chip" style={{ background: 'var(--n-focus)', color: '#fff' }}><Icon n="calendar-clock" />Scheduled</span>
+            <Chip tone="focus" icon="calendar-clock">Scheduled</Chip>
             <span className="when">12 Dec at 18:00</span>
           </>
         )}
@@ -533,29 +396,19 @@ function NewsletterCard({ c, state, name }: { c: Card; state: DemoState; name: s
 export function DashboardScreen({ state, scheduled = false }: { state: DemoState; scheduled?: boolean }) {
   const cards = scheduled ? [{ ...CARDS[0], st: 'sched' as const }, ...CARDS.slice(1)] : CARDS
   return (
-    <div className="pad">
-      <div className="row" style={{ justifyContent: 'space-between' }}>
-        <h1>Newsletter</h1>
-        <div className="row" style={{ gap: 8 }}>
-          <div className="btn"><Icon n="chart-line" />Reports</div>
-          <div className="btn primary"><Icon n="plus" />New newsletter</div>
-        </div>
-      </div>
-      <div className="row" style={{ justifyContent: 'space-between', marginTop: 24 }}>
-        <div className="tabs">
-          <div className="on">All <b>8</b></div>
-          {scheduled ? <><div>Scheduled <b>1</b></div><div>Sent <b>5</b></div></> : <div>Sent <b>6</b></div>}
-          <div>Drafts <b>2</b></div>
-        </div>
-        <div className="tabs">
-          <div className="on" style={{ padding: '7px 9px' }}><Icon n="layout-grid" /></div>
-          <div style={{ padding: '7px 9px' }}><Icon n="table" /></div>
-        </div>
+    <Page phone={false}>
+      <PageHead title="Newsletter" phone={false}>
+        <Button icon="chart-line">Reports</Button>
+        <Button primary icon="plus">New newsletter</Button>
+      </PageHead>
+      <div className="head" style={{ marginTop: 24 }}>
+        <Tabs items={scheduled ? [['All', 8], ['Scheduled', 1], ['Sent', 5], ['Drafts', 2]] : [['All', 8], ['Sent', 6], ['Drafts', 2]]} />
+        <ViewToggle />
       </div>
       <div className="grid4">
         {cards.map((c, i) => <NewsletterCard key={c.n} c={c} state={state} name={`card${i}`} />)}
       </div>
-    </div>
+    </Page>
   )
 }
 
@@ -574,7 +427,6 @@ export function ScheduledToast({ seconds }: { seconds: number }) {
 
 // ─── Results drawer ──────────────────────────────────────────────────────────
 
-export const Up = ({ v }: { v: string }) => <span className="chip mint"><Icon n="trending-up" />{v}</span>
 
 export const TOP: [string, string, string][] = [
   ['8% 70%', 'Gold hoop earrings', '1 204 clicks'],
@@ -584,16 +436,10 @@ export const TOP: [string, string, string][] = [
 
 export function ResultsDrawer({ open, state }: { open: boolean; state: DemoState }) {
   return (
-    <>
-      <T name="scrim" state={state} className="scrim" style={{ opacity: open ? 1 : 0, pointerEvents: 'none' }} />
-      <div className="drawer" style={{ width: 660, transform: open ? 'none' : 'translateX(110%)' }}>
-        <div className="row" style={{ justifyContent: 'space-between' }}>
-          <div className="row" style={{ gap: 10 }}>
-            <span className="pair"><span className="chip green" style={{ padding: '2px 6px' }}><Icon n="send" />Sent</span></span>
-            <span style={{ fontSize: 14, color: 'var(--n-body)' }}>12 Dec at 18:00</span>
-          </div>
-          <Icon n="x" style={{ color: 'var(--n-body)' }} />
-        </div>
+    <Drawer
+      open={open} phone={false} state={state} close="scrim"
+      head={<div className="row" style={{ gap: 10 }}><Chip tone="green" icon="send">Sent</Chip><span className="when">12 Dec at 18:00</span></div>}
+    >
         <div style={{ fontSize: 26, fontWeight: 500, marginTop: 12, letterSpacing: -0.2 }}>Winter sale is here</div>
         <div style={{ fontSize: 15, color: 'var(--n-body)', marginTop: 4 }}>Engaged and subscribed, 155 110 contacts</div>
         <div className="dtabs"><div className="on">Overview</div><div>Revenue</div><div>Deliverability</div><div>Clicks</div><div>A/B test</div></div>
@@ -619,9 +465,9 @@ export function ResultsDrawer({ open, state }: { open: boolean; state: DemoState
           <div className="row" style={{ justifyContent: 'space-between', fontSize: 12, color: 'var(--n-muted)', marginTop: 4 }}><span>12 Dec</span><span>15 Dec</span><span>18 Dec</span></div>
         </div>
         <div className="kpis3">
-          <div className="kpi"><div className="k">Orders</div><div className="v">184</div><div className="d"><Up v="12%" /></div></div>
-          <div className="kpi"><div className="k">Opened</div><div className="v">38<span>.2</span>%</div><div className="d"><Up v="4%" /></div></div>
-          <div className="kpi"><div className="k">Clicked</div><div className="v">6<span>.4</span>%</div><div className="d"><Up v="9%" /></div></div>
+          <Kpi label="Orders" value="184" delta="12%" />
+          <Kpi label="Opened" value="38.2%" delta="4%" />
+          <Kpi label="Clicked" value="6.4%" delta="9%" />
         </div>
         <div className="kpi" style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
           <Icon n="repeat" style={{ width: 18, height: 18, color: 'var(--n-mintMark)' }} />
@@ -644,7 +490,6 @@ export function ResultsDrawer({ open, state }: { open: boolean; state: DemoState
             </div>
           ))}
         </div>
-      </div>
-    </>
+    </Drawer>
   )
 }

@@ -9,12 +9,13 @@ export type DemoId = 'signup-story-desktop' | 'contacts' | 'freemium' | 'nl-desi
  *  its script), a screenshot, or a customer quote. */
 export type DemoRowItem =
   | DemoId
-  /** `responsive` lets the demo take the layout that fits the screen: the
-   *  desktop one in a wide tile, the phone one on a phone. */
-  | { demo: DemoId; step?: number; responsive?: boolean }
+  | { demo: DemoId; step?: number }
   /** `crop` covers the 16:9 frame around a point instead of fitting in it;
    *  `bleed: 'top-left'` runs a crop of the app's corner off those two edges. */
-  | { src: string; alt: string; width?: number; height?: number; crop?: string; bleed?: 'top-left' }
+  /** `window`: the screenshot carries its own window frame (rounded, on
+   *  transparency), so it sits on the mat at the shared screen shape without
+   *  the screen border round it. */
+  | { src: string; alt: string; width?: number; height?: number; crop?: string; bleed?: 'top-left'; window?: true }
   | { quote: string; author: string; href?: string }
 
 export type ProcessBlock =
@@ -25,7 +26,9 @@ export type ProcessBlock =
   | { kind: 'collapse'; label: string; blocks: ProcessBlock[] }
   /** The UI after the copy that explains it: full window width, one column on
    *  a phone, two on a tablet, three from lg, every tile a 16:9 frame. */
-  | { kind: 'demo-row'; demos: DemoRowItem[] }
+  /** `caption` sits right under the row, in the text column: the paragraph
+   *  that describes what the visual shows, read after it. */
+  | { kind: 'demo-row'; demos: DemoRowItem[]; caption?: string }
 
 // ─── Project interface ───────────────────────────────────────────────────────
 
@@ -151,36 +154,24 @@ export const projects: Project[] = [
             content: 'I merged the 5 features into one **Newsletter** section with 4 steps. They follow the order stores think in, content first, then the audience, then the details.',
           },
           {
-            kind: 'text',
-            content: '**Template and design.** A store starts from a template in its own branding and goes straight to the content. Products are picked in the email builder, by hand or from browsing history, so what used to be two features is now one switch.',
+            kind: 'demo-row',
+            demos: [{ demo: 'nl-design' }],
+            caption: '**Template and design.** A store starts from a template in its own branding and goes straight to the content. Products are picked in the email builder, by hand or from browsing history, so what used to be two features is now one switch.',
           },
           {
             kind: 'demo-row',
-            demos: [{ demo: 'nl-design', responsive: true }],
-          },
-          {
-            kind: 'text',
-            content: '**Audience.** Engaged and Subscribed are set by default, which leaves out contacts who stopped opening and keeps the store out of spam. Smart re-engage, also on by default, brings back a different 10% of them each time, so nobody is dropped for good.',
+            demos: [{ demo: 'nl-audience' }],
+            caption: '**Audience.** Engaged and Subscribed are set by default, which leaves out contacts who stopped opening and keeps the store out of spam. Smart re-engage, also on by default, brings back a different 10% of them each time, so nobody is dropped for good.',
           },
           {
             kind: 'demo-row',
-            demos: [{ demo: 'nl-audience', responsive: true }],
-          },
-          {
-            kind: 'text',
-            content: '**Details.** Every setting is one block with a check, so a store sees at a glance that everything is ready. The date says how long until it goes out, Smart resend to non-openers is on by default, and an undo shows for a few seconds after scheduling.',
+            demos: [{ demo: 'nl-details' }],
+            caption: '**Details.** Every setting is one block with a check, so a store sees at a glance that everything is ready. The date says how long until it goes out, Smart resend to non-openers is on by default, and an undo shows for a few seconds after scheduling.',
           },
           {
             kind: 'demo-row',
-            demos: [{ demo: 'nl-details', responsive: true }],
-          },
-          {
-            kind: 'text',
-            content: '**Dashboard and results.** Every newsletter lands on one list with its status and revenue. One click opens its results, compared with the store\'s average newsletter.',
-          },
-          {
-            kind: 'demo-row',
-            demos: [{ demo: 'nl-results', responsive: true }],
+            demos: [{ demo: 'nl-results' }],
+            caption: '**Dashboard and results.** Every newsletter lands on one list with its status and revenue. One click opens its results, compared with the store\'s average newsletter.',
           },
           {
             kind: 'text',
@@ -303,10 +294,9 @@ export const projects: Project[] = [
                 author: 'Kuba, co-founder of Malviva, on edrone\'s podcast (translated from Polish)',
                 href: 'https://www.youtube.com/watch?v=9c7pFdssDug&t=557s',
               },
-              { src: '/images/fm-automations-ready.png', alt: 'Automations built from the store\'s site, ready before it connects', width: 1920, height: 1080 },
-              { src: '/images/fm-popup-ready.png', alt: 'A subscriber pop-up, ready before the store connects', width: 1920, height: 1080 },
-              { src: '/images/fm-integrate-last.png', alt: 'Connecting the shop, the last onboarding step', width: 1920, height: 1080 },
-              { src: '/images/fm-widget-corner.png', alt: 'The onboarding widget, step 2 of 4', width: 2571, height: 1446, bleed: 'top-left' },
+              { demo: 'freemium', step: 0 },
+              { demo: 'freemium', step: 1 },
+              { demo: 'freemium', step: 3 },
             ],
           },
         ],
@@ -419,8 +409,8 @@ export const projects: Project[] = [
             kind: 'demo-row',
             demos: [
               'signup-story-desktop',
-              { src: '/images/su-step-account.png', alt: 'Step 1: create the account with email, Google or Shopify', width: 1920, height: 1400, crop: '50% 50%' },
-              { src: '/images/su-step-shop.png', alt: 'Step 2: the shop\'s name and URL, after the account exists', width: 1920, height: 1400, crop: '50% 50%' },
+              { demo: 'signup-story-desktop', step: 1 },
+              { demo: 'signup-story-desktop', step: 2 },
             ],
           },
         ],
@@ -538,8 +528,7 @@ export const projects: Project[] = [
             kind: 'demo-row',
             demos: [
               'contacts',
-              { src: '/images/ci-sequences.png', alt: 'Contacts activation with the identification sequence running', width: 1920, height: 1080 },
-              { src: '/images/ci-email-preview.png', alt: 'One email of the sequence in the preview drawer', width: 1920, height: 1080 },
+              { demo: 'contacts', step: 1 },
             ],
           },
         ],
@@ -635,9 +624,9 @@ export const projects: Project[] = [
           {
             kind: 'demo-row',
             demos: [
-              { src: '/images/plo-preflop.png', alt: 'Preflop range charts' },
-              { src: '/images/plo-postflop.png', alt: 'Postflop equity view' },
-              { src: '/images/plo-trainer.png', alt: 'GTO Trainer tables' },
+              { src: '/images/plo-preflop.png', alt: 'Preflop range charts', window: true },
+              { src: '/images/plo-postflop.png', alt: 'Postflop equity view', window: true },
+              { src: '/images/plo-trainer.png', alt: 'GTO Trainer tables', window: true },
             ],
           },
         ],
