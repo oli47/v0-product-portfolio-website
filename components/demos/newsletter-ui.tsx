@@ -286,8 +286,6 @@ export function ResendOn({ compact = false }: { compact?: boolean }) {
 }
 
 
-export const DETAIL_BLOCKS = ['dSender', 'dSubject', 'dWhen', 'dAudience'] as const
-
 export function DetailsScreen({ state, looking }: { state: DemoState; looking: string | null }) {
   const cls = (name: string, extra = '') => `blk ok ${extra} ${looking === name ? 'look' : ''}`
   return (

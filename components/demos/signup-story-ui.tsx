@@ -1,6 +1,5 @@
 'use client'
 
-import { useTarget } from '@/components/demos/demo-cursor'
 import { C, Screen } from '@/components/demos/edrone-tokens'
 import type { DemoVariant } from '@/components/demos/demo-frame'
 import {

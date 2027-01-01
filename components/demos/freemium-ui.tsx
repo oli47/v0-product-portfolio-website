@@ -1655,30 +1655,6 @@ const TickMark = ({ size }: { size: number }) => (
   </svg>
 )
 
-// The application's own furniture. Line marks at 18px, which on the case study
-// stage is seven — enough to read as a toolbar, not enough to read as icons.
-
-const stroke = { stroke: C.ink, strokeWidth: 1.5, fill: 'none' } as const
-
-const Frame = ({ size, children }: { size: number; children: React.ReactNode }) => (
-  <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden className="shrink-0" {...stroke}>
-    {children}
-  </svg>
-)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 const LinkMark = ({ size }: { size: number }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden className="shrink-0">
     <path d="M6.6 9.4a2.9 2.9 0 0 0 4.3.3l1.9-1.9a2.9 2.9 0 0 0-4.1-4.1l-1 1" stroke={C.ink} strokeWidth="1.4" strokeLinecap="round" />

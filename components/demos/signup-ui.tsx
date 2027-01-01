@@ -1,7 +1,7 @@
 'use client'
 
 import { useTarget } from '@/components/demos/demo-cursor'
-import type { DemoVariant, StageMetrics } from '@/components/demos/demo-frame'
+import type { StageMetrics } from '@/components/demos/demo-frame'
 import { C } from '@/components/demos/edrone-tokens'
 import type { DemoState } from '@/components/demos/use-demo-script'
 
@@ -82,69 +82,6 @@ export const MOBILE: Metrics = {
   gapSubtitle: 6, gapFirstLabel: 26, gapLabelField: 5, gapFieldLabel: 14,
   gapFieldButton: 18, gapButtonDivider: 20, gapDividerOAuth: 18,
   gapOAuthLegal: 25, gapLegalFooter: 23,
-}
-
-/**
- * Compact desktop stage height. Derived from the home card, so the stage matches
- * that card's own shape at both breakpoints and never letterboxes:
- *
- *   mobile card, full bleed        378 / 235            = 1.6085
- *   desktop card, inset to 75.6%   (680 x 0.756) / 320  = 1.6065
- *   compact stage                  1340 / 834           = 1.6067
- *
- * The card renders the demo narrower than that (88% on a phone, 71.8% above sm)
- * to leave a beige margin around it. If `aspect-[378/235]` or
- * `sm:aspect-[680/320]` in components/project-row.tsx ever change, recompute it.
- */
-const COMPACT_STAGE_H = 834
-
-/** 834 x 1.81 — the mean of the contacts and freemium card ratios. */
-const CARD_STAGE_W = 1510
-
-/** Compact phone stage. The shipped signup is ~390 tall here, so this leaves it
- *  ~75px of air per side instead of the 155 the tall stage gives. */
-const COMPACT_MOBILE_STAGE_H = 540
-
-/** Below this column width the demo switches to the phone layout. */
-export const MOBILE_BREAKPOINT = 520
-
-/** Side padding of the phone layout. Desktop leaves 395 per side, a phone 30. */
-const MOBILE_PAD = 30
-
-/** Widest and narrowest phone the stage pretends to be. */
-const MOBILE_STAGE_MIN = 340
-const MOBILE_STAGE_MAX = 460
-
-/**
- * Picks the layout for a given column width.
- *
- * The phone stage tracks the column instead of sitting at a fixed 390, so the
- * screens render close to 1:1 rather than being blown up whenever the column is
- * wider than one particular phone.
- */
-export function metricsFor(hostWidth: number, variant: DemoVariant = 'inline'): Metrics {
-  // A card is a landscape slot however narrow the viewport gets, and a portrait
-  // phone layout cannot fill one, so it never switches.
-  // The home card sizes demos by height, so a stage's ratio decides how wide
-  // it sits in the row. This screen's own ratio put it 70px narrower than the
-  // other two, which read as one card being smaller rather than one screen
-  // being a different shape. Widened to sit between them; the form is centred
-  // in white, so the extra width is white.
-  if (variant === 'card') return { ...DESKTOP, stageW: CARD_STAGE_W, stageH: COMPACT_STAGE_H }
-
-  const compact = variant === 'compact'
-
-  if (hostWidth === 0 || hostWidth >= MOBILE_BREAKPOINT) {
-    return compact ? { ...DESKTOP, stageH: COMPACT_STAGE_H } : DESKTOP
-  }
-
-  const stageW = Math.min(Math.max(Math.round(hostWidth), MOBILE_STAGE_MIN), MOBILE_STAGE_MAX)
-  return {
-    ...MOBILE,
-    stageW,
-    column: stageW - 2 * MOBILE_PAD,
-    ...(compact && { stageH: COMPACT_MOBILE_STAGE_H }),
-  }
 }
 
 /** A paragraph, not a heading: the demo tree is aria-hidden, so a real heading

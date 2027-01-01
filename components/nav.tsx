@@ -5,9 +5,10 @@ import { useTheme } from 'next-themes'
 import { useEffect, useState, useRef, useCallback } from 'react'
 import { usePathname } from 'next/navigation'
 import { useScramble } from '@/lib/use-scramble'
-import { content, defaultLang } from '@/lib/content'
+import { content } from '@/lib/content'
+import { pixelReveal } from '@/lib/pixel-reveal'
 
-const t = content[defaultLang].nav
+const t = content.nav
 
 // Extra invisible hit-area padding on the logo and theme toggle, in px.
 // Paired everywhere with an equal negative margin so it grows only what's
@@ -18,8 +19,6 @@ export function Nav() {
   const { resolvedTheme, setTheme } = useTheme()
   const [mounted, setMounted]     = useState(false)
   const [hovering, setHovering]   = useState(false)
-  const animating                  = useRef(false)
-  const cleanupTimerRef            = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pathname                   = usePathname()
   const isProjectPage              = pathname.startsWith('/projects/')
 
@@ -67,16 +66,17 @@ export function Nav() {
       const p = progressRef.current
 
       if (logoRef.current) {
-        const dx = (20 - baseLogoLeftRef.current) * p
+        const dx = (44 - baseLogoLeftRef.current) * p
         logoRef.current.style.transform = `translateX(${dx}px)`
       }
       if (toggleRef.current) {
-        const dx = (baseToggleRightRef.current - 20) * p
+        const dx = (baseToggleRightRef.current - 44) * p
         toggleRef.current.style.transform = `translateX(${dx}px)`
       }
 
-      rafRef.current = requestAnimationFrame(tick)
+      rafRef.current = p === target ? 0 : requestAnimationFrame(tick)
     }
+    const wake = () => { if (!rafRef.current) rafRef.current = requestAnimationFrame(tick) }
 
     const onScroll = () => {
       const y = window.scrollY
@@ -88,8 +88,9 @@ export function Nav() {
         if (y <= 4) setHidden(false)
       }
       lastScrollRef.current = y
+      wake()
     }
-    const onResize = () => { baseReadyRef.current = false; setHidden(false) }
+    const onResize = () => { baseReadyRef.current = false; setHidden(false); wake() }
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize)
     rafRef.current = requestAnimationFrame(tick)
@@ -103,93 +104,11 @@ export function Nav() {
 
   const isDark = resolvedTheme === 'dark'
 
-  // ── Pixel dissolve transition ──────────────────────────────────────────────
   const handleThemeToggle = useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
-      if (cleanupTimerRef.current) { clearTimeout(cleanupTimerRef.current); cleanupTimerRef.current = null }
-      if (animating.current) return
-
-      const button   = e.currentTarget
-      const rect     = button.getBoundingClientRect()
-      const x        = rect.left + rect.width  / 2
-      const y        = rect.top  + rect.height / 2
+      const rect = e.currentTarget.getBoundingClientRect()
       const newTheme = isDark ? 'light' : 'dark'
-
-      if (!document.startViewTransition) {
-        setTheme(newTheme)
-        return
-      }
-
-      const svgNS   = 'http://www.w3.org/2000/svg'
-      const svg     = document.createElementNS(svgNS, 'svg')
-      const defs    = document.createElementNS(svgNS, 'defs')
-      const clip    = document.createElementNS(svgNS, 'clipPath')
-      const polygon = document.createElementNS(svgNS, 'polygon')
-
-      svg.setAttribute('style', 'position:fixed;top:0;left:0;width:0;height:0;overflow:visible;pointer-events:none;z-index:999999')
-      clip.setAttribute('id', 'theme-pixel-clip')
-      clip.setAttribute('clipPathUnits', 'userSpaceOnUse')
-
-      clip.appendChild(polygon)
-      defs.appendChild(clip)
-      svg.appendChild(defs)
-      document.body.appendChild(svg)
-
-      animating.current = true
-
-      const maxR    = Math.hypot(
-        Math.max(x, window.innerWidth  - x),
-        Math.max(y, window.innerHeight - y),
-      ) + 12
-      const PIXEL    = 8
-      const SEGMENTS = 360
-
-      const setRadius = (r: number) => {
-        const raw: [number, number][] = []
-        for (let i = 0; i < SEGMENTS; i++) {
-          const angle = (i / SEGMENTS) * Math.PI * 2
-          const px = Math.round((x + Math.cos(angle) * r) / PIXEL) * PIXEL
-          const py = Math.round((y + Math.sin(angle) * r) / PIXEL) * PIXEL
-          const last = raw[raw.length - 1]
-          if (!last || last[0] !== px || last[1] !== py) raw.push([px, py])
-        }
-
-        const pts: string[] = []
-        for (let i = 0; i < raw.length; i++) {
-          const [px, py]   = raw[i]
-          const [npx, npy] = raw[(i + 1) % raw.length]
-          pts.push(`${px},${py}`)
-          if (px !== npx && py !== npy) {
-            pts.push(`${npx},${py}`)
-          }
-        }
-
-        polygon.setAttribute('points', pts.join(' '))
-      }
-
-      setRadius(0)
-
-      const transition = document.startViewTransition(() => {
-        setTheme(newTheme)
-      })
-
-      transition.ready.then(() => {
-        const duration  = 600
-        const startTime = performance.now()
-
-        const frame = (now: number) => {
-          const t = Math.min((now - startTime) / duration, 1)
-          const eased = 1 - Math.pow(1 - t, 3)
-          setRadius(eased * maxR)
-          if (t < 1) requestAnimationFrame(frame)
-        }
-
-        requestAnimationFrame(frame)
-      })
-
-      const cleanup = () => { svg.remove(); animating.current = false; cleanupTimerRef.current = null }
-      transition.finished.then(cleanup).catch(cleanup)
-      cleanupTimerRef.current = setTimeout(cleanup, 800)
+      pixelReveal(rect.left + rect.width / 2, rect.top + rect.height / 2, () => setTheme(newTheme))
     },
     [isDark, setTheme],
   )
@@ -211,7 +130,7 @@ export function Nav() {
         transition: 'transform 300ms ease-in-out',
       }}
     >
-      <div className="w-full max-w-[var(--measure)] mx-auto p-5 flex items-center justify-between">
+      <div className="w-full max-w-[var(--measure)] mx-auto px-5 pt-9 pb-5 flex items-center justify-between">
 
         {/* Logo — in-grid left; translateX spreads it to top-left corner on scroll */}
         <Link

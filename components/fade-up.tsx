@@ -24,16 +24,12 @@ interface FadeUpProps {
 // to match every other transition already on this site (see the `ease-in-out`
 // hovers throughout), not 300 — one duration, not two.
 const OFFSET_Y = 10
-const SCALE_FROM = 0.98
-const DURATION = 0.4
+const DURATION = 0.6
 
 export function FadeUp({ children, delay = 0, className, scrollLinked = false }: FadeUpProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
-  const [progress, setProgress] = useState(0)
 
-  // One-shot mode: trigger once when the section reaches the same -40px
-  // line as before, then leave it alone — CSS transition does the rest.
   useEffect(() => {
     if (scrollLinked) return
     const el = ref.current
@@ -51,28 +47,32 @@ export function FadeUp({ children, delay = 0, className, scrollLinked = false }:
     return () => observer.disconnect()
   }, [scrollLinked])
 
-  // Scroll-linked mode: recompute a 0-1 progress every frame against the
-  // section's own position, so it can also reverse on the way back up.
-  // A section starts settling in once its top reaches 90% down the
-  // viewport, and is fully in place by 60% down — the same window
-  // regardless of section height, since it is read off the top edge only.
-  // The rAF loop only runs while the section is anywhere near the
-  // viewport (a generous, one-time IntersectionObserver margin gates it),
-  // so sections far up or down the page cost nothing.
   useEffect(() => {
     if (!scrollLinked) return
     const el = ref.current
     if (!el) return
 
     let raf = 0
+    let last = -1
+
+    const paint = (p: number) => {
+      if (p === last) return
+      last = p
+      if (p >= 1) {
+        el.style.opacity = ''
+        el.style.transform = ''
+        return
+      }
+      el.style.opacity = p.toFixed(3)
+      el.style.transform = `translate3d(0, ${((1 - p) * OFFSET_Y * 2).toFixed(2)}px, 0)`
+    }
 
     const tick = () => {
       const rect = el.getBoundingClientRect()
       const vh = window.innerHeight
-      const start = vh * 0.9
-      const end = vh * 0.6
-      const p = Math.min(1, Math.max(0, (start - rect.top) / (start - end)))
-      setProgress(p)
+      const start = vh * 0.95
+      const end = vh * 0.7
+      paint(Math.min(1, Math.max(0, (start - rect.top) / (start - end))))
       raf = requestAnimationFrame(tick)
     }
 
@@ -81,7 +81,7 @@ export function FadeUp({ children, delay = 0, className, scrollLinked = false }:
         cancelAnimationFrame(raf)
         if (entry.isIntersecting) tick()
       },
-      { rootMargin: '400px 0px 400px 0px' }
+      { rootMargin: '200px 0px 200px 0px' }
     )
     observer.observe(el)
 
@@ -91,18 +91,22 @@ export function FadeUp({ children, delay = 0, className, scrollLinked = false }:
     }
   }, [scrollLinked])
 
-  const p = scrollLinked ? progress : (visible ? 1 : 0)
+  if (scrollLinked) {
+    return (
+      <div ref={ref} className={className} style={{ opacity: 0 }}>
+        {children}
+      </div>
+    )
+  }
 
   return (
     <div
       ref={ref}
       className={className}
       style={{
-        opacity: p,
-        transform: `translateY(${(1 - p) * OFFSET_Y}px) scale(${SCALE_FROM + (1 - SCALE_FROM) * p})`,
-        transition: scrollLinked
-          ? 'none'
-          : `opacity ${DURATION}s ease-in-out ${delay}s, transform ${DURATION}s ease-in-out ${delay}s`,
+        opacity: visible ? 1 : 0,
+        transform: visible ? undefined : `translate3d(0, ${OFFSET_Y}px, 0)`,
+        transition: `opacity ${DURATION}s var(--ease-reveal) ${delay}s, transform ${DURATION}s var(--ease-reveal) ${delay}s`,
       }}
     >
       {children}

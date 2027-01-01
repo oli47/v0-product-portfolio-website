@@ -2,6 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { DemoCursor, TargetRegistry } from '@/components/demos/demo-cursor'
+import { PlayPause } from '@/components/play-pause'
+import { SCREEN_FRAME } from '@/lib/surfaces'
 import { useDemoScript, type DemoClock, type DemoState, type Step } from '@/components/demos/use-demo-script'
 
 /**
@@ -98,6 +100,8 @@ interface DemoFrameProps<M extends StageMetrics> {
    * and starts paused under reduced motion instead of never starting.
    */
   controls?: boolean
+  controlsExtra?: React.ReactNode
+  paused?: boolean
   /**
    * The type colour and family every screen inherits.
    *
@@ -114,11 +118,11 @@ interface DemoFrameProps<M extends StageMetrics> {
 }
 
 /** What a demo component takes and forwards straight to its frame. */
-export type DemoProps = Pick<DemoFrameProps<StageMetrics>, 'play' | 'pinnedScreen' | 'pinnedValues' | 'variant' | 'controls'>
+export type DemoProps = Pick<DemoFrameProps<StageMetrics>, 'play' | 'paused' | 'controlsExtra' | 'pinnedScreen' | 'pinnedValues' | 'variant' | 'controls'>
 
 export function DemoFrame<M extends StageMetrics>({
   script, restState, metrics, children, play, pinnedScreen, pinnedValues, variant = 'inline',
-  holdLastFrame = false, ink, typeface, controls = false,
+  holdLastFrame = false, ink, typeface, controls = false, paused = false, controlsExtra,
 }: DemoFrameProps<M>) {
   const hostRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -135,6 +139,13 @@ export function DemoFrame<M extends StageMetrics>({
   // Reduced motion never plays, so it lands on the poster like anything else.
   const enabled = !pinned && (controls || ((play ?? inView) && !reduced))
   const { state: resting, clock } = useDemoScript(script, enabled, restState, holdLastFrame, !reduced)
+  const clockRef = useRef(clock)
+  clockRef.current = clock
+  useEffect(() => {
+    if (!enabled || controls) return
+    if (paused) clockRef.current.pause()
+    else clockRef.current.play()
+  }, [paused, enabled, controls])
   const state = pinned
     ? { ...resting, screen: pinnedScreen, values: { ...resting.values, ...pinnedValues }, pinned: true }
     : resting
@@ -209,9 +220,23 @@ export function DemoFrame<M extends StageMetrics>({
 
   if (!controls) return frame
   return (
-    <div>
-      {frame}
-      <DemoControls clock={clock} />
+    <div className="flex flex-col gap-[21px]">
+      <div
+        data-flip-target
+        className={`cursor-pointer ${SCREEN_FRAME}`}
+        onClick={() => (clock.playing ? clock.pause() : clock.play())}
+      >
+        {frame}
+      </div>
+      <div data-lightbox-chrome className="-mx-[5px] flex items-center gap-4">
+        <DemoControls clock={clock} extra={controlsExtra} />
+        <PlayPause
+          playing={clock.playing}
+          onToggle={() => (clock.playing ? clock.pause() : clock.play())}
+          label="demo"
+          className="!static shrink-0 !size-14"
+        />
+      </div>
     </div>
   )
 }
@@ -228,7 +253,7 @@ const fmt = (ms: number) => {
  * written straight to the DOM every animation frame rather than through state,
  * so the demo itself only re-renders when its frame changes.
  */
-function DemoControls({ clock }: { clock: DemoClock }) {
+function DemoControls({ clock, extra }: { clock: DemoClock; extra?: React.ReactNode }) {
   const range = useRef<HTMLInputElement>(null)
   const label = useRef<HTMLSpanElement>(null)
   const scrubbing = useRef<{ resume: boolean } | null>(null)
@@ -266,19 +291,7 @@ function DemoControls({ clock }: { clock: DemoClock }) {
   }
 
   return (
-    <div className="demo-controls flex items-center gap-3 px-1 pt-3 text-[var(--on-overlay)]">
-      <button
-        type="button"
-        onClick={() => (clock.playing ? clock.pause() : clock.play())}
-        aria-label={clock.playing ? 'Pause demo' : 'Play demo'}
-        className="flex size-8 shrink-0 items-center justify-center rounded-[0.125rem] text-[var(--on-overlay-muted)] transition-colors duration-[400ms] ease-in-out hover:text-[var(--on-overlay)] focus:outline-none focus-visible:text-[var(--on-overlay)]"
-      >
-        {clock.playing ? (
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden><rect x="3" y="2" width="3.5" height="12" /><rect x="9.5" y="2" width="3.5" height="12" /></svg>
-        ) : (
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden><path d="M4 2v12l10-6z" /></svg>
-        )}
-      </button>
+    <div className="demo-controls flex h-14 min-w-0 flex-1 items-center gap-5 rounded-full bg-white/10 pl-6 pr-2 text-[var(--on-overlay)]">
       <input
         ref={range}
         type="range"
@@ -295,6 +308,7 @@ function DemoControls({ clock }: { clock: DemoClock }) {
         className="demo-scrub min-w-0 flex-1"
       />
       <span ref={label} className="text-eyebrow shrink-0 tabular-nums text-[var(--on-overlay-muted)]" />
+      {extra}
     </div>
   )
 }

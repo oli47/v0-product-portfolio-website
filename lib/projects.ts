@@ -291,7 +291,7 @@ export const projects: Project[] = [
               'freemium',
               {
                 quote: 'It was love at first sight. As soon as I set it up on your freemium plan, I could use it freely with the small base we had. [\u2026] We moved to the paid plan simply because our base grew. There was never even a moment of asking if it was worth it.',
-                author: 'Kuba, co-founder of Malviva, on edrone\'s podcast (translated from Polish)',
+                author: 'Kuba, co-founder of Malviva, on edrone\'s podcast',
                 href: 'https://www.youtube.com/watch?v=9c7pFdssDug&t=557s',
               },
               { demo: 'freemium', step: 0 },

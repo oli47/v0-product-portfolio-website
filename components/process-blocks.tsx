@@ -7,15 +7,7 @@ import { CustomerQuote } from '@/components/customer-quote'
 import { ClickableDemo } from '@/components/clickable-demo'
 import { ClickableImage } from '@/components/clickable-image'
 import { DESKTOP_RATIO as DS_RATIO } from '@/components/demos/ds/core'
-
-/**
- * How far a visual block breaks out of the text column.
- *
- * Set to exactly `FRAME_PAD`'s own padding (`sm:p-10` → `sm:-mx-10`), not a
- * larger figure: the two have to cancel, or a framed block's content sits at a
- * different left edge than a paragraph does.
- */
-export const BLEED_VISUAL = 'sm:-mx-10'
+import { SCREEN_FRAME } from '@/lib/surfaces'
 
 /** The mat every framed block sits in: the hero and the Outcome card. */
 export const FRAME_PAD = 'p-6 sm:p-10'
@@ -109,22 +101,25 @@ function CopyItem({ block }: { block: CopyBlock }) {
  * screenshot stays readable without filling the whole window.
  */
 /**
- * How wide a visual tile may grow: the site's one visual width (`--visual` in
- * globals.css). Shared with the case study hero and the home cards, so every
- * picture on the site is the same size.
+ * How wide a case study tile may grow. Narrower than the home grid's
+ * `--visual`, so an enlarged demo is clearly bigger than the inline one.
  */
-export const TILE_MAX = 'sm:max-w-[var(--visual)]'
+export const TILE_MAX = 'sm:max-w-[64rem]'
 
 /** Out of the text measure to the full width of the window. */
 export const FULL_BLEED = 'relative left-1/2 w-screen -translate-x-1/2 px-5 sm:px-10'
 
 /** A screen on its mat: a hairline and a soft shadow lift it off the mat, the
  *  way a product shot is presented, rather than printing it flat. */
-export const SCREEN = 'overflow-hidden rounded-[0.25rem] border border-[rgba(5,5,5,0.08)] shadow-[0_1px_2px_rgba(5,5,5,0.05),0_16px_40px_-12px_rgba(5,5,5,0.18)]'
+export const SCREEN = `screen-zoom ${SCREEN_FRAME}`
+
+export const MAT = 'rounded-[0.75rem] sm:rounded-[1rem] bg-[var(--panel)]'
+
+export const MAT_PAD = 'p-5 sm:p-[clamp(2.5rem,7%,6rem)]'
 
 function DemoRow({ demos }: { demos: DemoRowItem[] }) {
-  const tile = 'rounded-sm overflow-hidden'
-  const tileStyle = { backgroundColor: 'var(--color-000)' }
+  const tile = 'frame-hover relative rounded-[0.75rem] sm:rounded-[1rem] overflow-hidden'
+  const tileStyle = { backgroundColor: 'var(--panel)' }
   const frame = 'aspect-video w-full overflow-hidden rounded-[0.125rem] flex items-center justify-center'
 
   return (
@@ -133,7 +128,7 @@ function DemoRow({ demos }: { demos: DemoRowItem[] }) {
         {demos.map((item, j) => {
           if (typeof item !== 'string' && 'quote' in item) {
             return (
-              <div key={j} className={`${tile} sm:flex sm:items-center`} style={tileStyle}>
+              <div key={j} className="relative sm:flex sm:items-center">
                 <CustomerQuote text={item.quote} author={item.author} href={item.href} />
               </div>
             )
@@ -165,7 +160,7 @@ function DemoRow({ demos }: { demos: DemoRowItem[] }) {
             // but not their border: it would draw a second frame round the first.
             if (item.window) {
               return (
-                <div key={j} className={`${tile} ${FRAME_PAD}`} style={tileStyle}>
+                <div key={j} className={`${tile} ${MAT_PAD}`} style={tileStyle}>
                   <div className="flex w-full items-center justify-center" style={{ aspectRatio: DS_RATIO }}>
                     <ClickableImage
                       src={item.src}
@@ -179,7 +174,7 @@ function DemoRow({ demos }: { demos: DemoRowItem[] }) {
               )
             }
             return (
-              <div key={j} className={`${tile} ${FRAME_PAD}`} style={tileStyle}>
+              <div key={j} className={`${tile} ${MAT_PAD}`} style={tileStyle}>
                 <div className={SCREEN}>
                   <ClickableImage
                     src={item.src}
@@ -197,10 +192,8 @@ function DemoRow({ demos }: { demos: DemoRowItem[] }) {
           // screen: the desktop one in a wide tile, the phone one on a phone.
           const { demo, step } = typeof item === 'string' ? { demo: item, step: undefined } : item
           return (
-            <div key={j} className={`${tile} ${FRAME_PAD}`} style={tileStyle}>
-              <div className={SCREEN}>
-                <ClickableDemo id={demo} label="Product walkthrough" pinnedScreen={step} variant="inline" />
-              </div>
+            <div key={j} className={`${tile} ${MAT_PAD}`} style={tileStyle}>
+              <ClickableDemo id={demo} label="Product walkthrough" pinnedScreen={step} variant="inline" screen={SCREEN} />
             </div>
           )
         })}

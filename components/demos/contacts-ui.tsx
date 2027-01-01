@@ -1,7 +1,7 @@
 'use client'
 
 import { useLayoutEffect, useRef, useState } from 'react'
-import { Chip, count, Drawer, Icon, IconSquare, Kpi, Page, PageHead, Button, Status, T, type Tone as ChipTone } from '@/components/demos/ds/core'
+import { Chip, count, Drawer, IconSquare, Kpi, Page, PageHead, Button, Status, T, type Tone as ChipTone } from '@/components/demos/ds/core'
 import { Mail } from '@/components/demos/ds/mail'
 import { C } from '@/components/demos/edrone-tokens'
 import type { DemoState } from '@/components/demos/use-demo-script'

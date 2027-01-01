@@ -1,0 +1,1 @@
+export const SCREEN_FRAME = 'overflow-hidden rounded-[0.5rem] sm:rounded-[0.75rem] bg-white ring-[3px] sm:ring-[5px] ring-white/85 dark:ring-white/10 shadow-[0_2px_4px_rgba(20,20,18,0.04),0_28px_64px_-20px_rgba(20,20,18,0.3)]'

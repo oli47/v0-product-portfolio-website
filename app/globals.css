@@ -3,29 +3,6 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ─────────────────────────────────────────────
-   FONTS
-   Loaded via next/font in layout.tsx.
-   DM Sans is available as CSS variable --font-dm-sans.
-   PP Mondwest and PP NeueBit are self-hosted.
-───────────────────────────────────────────── */
-
-@font-face {
-  font-family: 'PPMondwest';
-  src: url('/fonts/ppmondwest-regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'PPNeueBit';
-  src: url('/fonts/ppneuebit-bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* ─────────────────────────────────────────────
    COLOR TOKENS
    Source of truth. All colors in components
    must reference these variables — never
@@ -36,74 +13,67 @@
 ───────────────────────────────────────────── */
 
 :root {
-  /* Brand */
-  --accent:       #B84A12;  /* Orange. 4.9:1 on --white — WCAG AA ✓ (was #C4521A, 4.3:1 fail) */
-  --accent-green: #2E6B0A;  /* Green. 5.7:1 on --white — WCAG AA ✓ (was #3A800F, 4.4:1 fail) */
+  --accent:       #B84A12;
+  --ink:          #141412;
+  --shade:        #141412c9;
+  --accent-green: #2E6B0A;
 
-  /* Neutral scale — light mode
-     Use color-500 → color-000 from darkest to lightest */
-  --color-500: #1A1714;  /* Primary text: main headings, high-emphasis labels */
-  --color-400: #3D3730;  /* Secondary text: card titles, job titles */
-  --color-300: #544D45;  /* Body text: paragraphs, descriptions, supporting copy.
-                            7.8:1 on --white, 7.1:1 on --color-000 — WCAG AAA ✓
-                            (was #6B6258, 5.6:1 and 5.1:1, AA only) */
-  --color-200: #B5A990;  /* Muted: icon fills, divider text, decorative arrows */
-  --color-150: #D9D0BC;  /* Border medium: stronger separators, discover button border */
-  --color-100: #E8E0D0;  /* Border default: card borders, input lines, section dividers */
-  --color-000: #F2EDE3;  /* Card / hover bg: project row hover, logo box fill, floating nav */
-  --white:     #FAF7F2;  /* Page background only */
+  --color-500: #141412;
+  --color-300: #565652;
+  --color-200: #A3A39E;
+  --color-100: #E4E3DE;
+  --color-000: #EFEEEA;
+  --white:     #FAFAF8;
 
-  /* Chrome that sits on the lightbox's own dark backdrop. That backdrop is the
-     same in both themes, so these two are the only colours in the system that
-     must not flip with it: they are declared here and never overridden below. */
-  --on-overlay:       #FAF7F2;  /* beige-50  — hover / active */
-  --on-overlay-muted: #B5A990;  /* beige-300 — at rest */
+  --panel:     #E8E7E1;
 
-  /* Typography */
-  --font-weight-bold: 600;
+  --hero-1: #FAFAF8;
+  --hero-2: #FFD2AE;
+  --hero-3: #FF9A52;
+  --hero-4: #F86A14;
+  --hero-5: #D94A00;
 
-  /* Semantic aliases — use these in components for dark-mode compatibility */
-  --background:    var(--white);       /* Page/layout background */
-  --foreground:    var(--color-500);   /* Default text color */
-  --border:        var(--color-100);   /* Default border color */
-  --bg-card:       var(--color-000);   /* Card / hover background */
-  --color-step-bg: var(--white);       /* Step box bg: 1 level lighter than --color-000 */
+  --on-overlay:       #FAFAF8;
+  --on-overlay-muted: #A3A39E;
 
-  /* Shared by the shadcn-shaped dither-kit chart tooltip. It uses bg-popover /
-     text-popover-foreground, so these must map to real colours. */
+  --font-weight-bold: 500;
+
+  --ease-out-soft: cubic-bezier(.2, .8, .2, 1);
+  --ease-reveal:   cubic-bezier(.22, .6, .2, 1);
+
+  --background:    var(--white);
+  --foreground:    var(--color-500);
+  --border:        var(--color-100);
+
   --popover:              var(--background);
   --popover-foreground:   var(--foreground);
 
-  /* Page column. One source of truth — the nav and footer share this axis with
-     the content, so they drift apart the moment it is set per file.
-     At 36rem the text runs ~72 characters to the line; it was 91 at 45rem,
-     a third over the 45–75 the eye tracks without re-reading lines. */
   --measure: 36rem;
-
-  /* Every picture and demo on the site, the home cards included, breaks out of
-     the text column to this one width, so none of them reads smaller than
-     another. Below it they take the window less the page gutter. */
-  --visual: 48rem;
+  --visual: 76rem;
 }
 
 .dark {
   --accent:       #E36020;
   --accent-green: #5BB820;
 
-  --color-500: #F0EBE4;
-  --color-400: #DED8D0;
-  --color-300: #CEC8C0;
-  --color-200: #7A7470;
-  --color-150: #403830;
-  --color-100: #362F24;
-  --color-000: #2C271E;
-  --white:     #252118;
+  --color-500: #FAFAF8;
+  --color-300: #A3A39E;
+  --color-200: #6B6B66;
+  --color-100: #2A2A27;
+  --color-000: #1E1E1B;
+  --white:     #141412;
+
+  --panel:     #1E1E1B;
+
+  --hero-1: #141412;
+  --hero-2: #3A1D0C;
+  --hero-3: #84360B;
+  --hero-4: #D4520A;
+  --hero-5: #FF6D1A;
 
   --background:    var(--white);
   --foreground:    var(--color-500);
   --border:        var(--color-100);
-  --bg-card:       var(--color-000);
-  --color-step-bg: var(--color-100);  /* Step box bg: 1 level lighter than --color-000 in dark */
 }
 
 /* ─────────────────────────────────────────────
@@ -112,15 +82,12 @@
 ───────────────────────────────────────────── */
 
 @theme inline {
-  --font-sans:    var(--font-dm-sans), sans-serif;
-  --font-display: 'PPMondwest', serif;
+  --font-sans:    var(--font-geist-sans), sans-serif;
+  --font-display: var(--font-geist-serif), serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card:       var(--bg-card);
   --color-border:     var(--border);
-  --color-accent:     var(--accent);
-  --color-muted:      var(--color-100);
   --color-muted-foreground: var(--color-300);
   /* Needed by shadcn-shaped components (the dither-kit chart tooltip uses
      bg-popover / text-popover-foreground). Without the mapping the utility
@@ -128,8 +95,8 @@
   --color-popover:            var(--popover);
   --color-popover-foreground: var(--popover-foreground);
 
-  --radius-sm: 0.125rem;  /* 2px — buttons, badges, cards */
-  --radius-md: 0.25rem;   /* 4px — modals, larger containers */
+  --radius-sm: 0.375rem;
+  --radius-md: 1rem;
 }
 
 @layer base {
@@ -148,47 +115,56 @@
    Always use these instead of arbitrary values.
 
    Fonts:
-   - font-display  PP Mondwest — display headings
-   - font-neubit   PP NeueBit — decorative arrows/icons and labels (text-eyebrow)
-   - DM Sans       — all prose and UI text
+   - Geist Serif   display, headlines, titles
+   - Geist         prose and UI
+   - DM Sans       coded demos only
 ───────────────────────────────────────────── */
 
-/* font families */
-.font-display { font-family: 'PPMondwest', serif !important; }
-.font-neubit  { font-family: 'PPNeueBit', monospace !important; font-weight: 700; }
+.font-display { font-family: var(--font-geist-serif), serif !important; font-weight: 400; letter-spacing: -0.035em; }
+.font-neubit  { font-family: var(--font-geist-sans), sans-serif !important; font-weight: 500; }
 
-/* body-2 — Prose and card descriptions */
 .text-body-2 {
-  font-family: var(--font-dm-sans), 'DM Sans', sans-serif;
-  font-size: 0.9375rem;    /* 15px */
-  line-height: 1.5rem;     /* 24px */
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: 1rem;
+  line-height: 1.625rem;
   font-weight: 400;
+  letter-spacing: -0.011em;
 }
 
-/* eyebrow — All mono uppercase labels: nav, metrics, badges, section labels,
-             contact bar, experience dates, discover button, period fields */
 .text-eyebrow {
-  font-family: 'PPNeueBit', monospace;
-  font-size: 1.0625rem;    /* 17px */
-  line-height: 1.5rem;     /* 24px */
-  font-weight: 700;
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0;
+  letter-spacing: 0.06em;
 }
 
-/* headline — The case-study hero's lead sentence (a claim, with an accent
-   number run inline into it), and anywhere else a display font carries a
-   short statement rather than a bare number (the Outcome card's own, much
-   larger clamp) or a caption (text-body-2). Was a one-off arbitrary value
-   (clamp(1.25rem,4vw,1.75rem)) inline on the one element that used it; named
-   here so the next place that wants "a headline in the display face" reaches
-   for this instead of retyping the same size. */
 .text-headline {
-  font-family: 'PPMondwest', serif;
-  font-size: 1.5rem;
-  line-height: 1.6;
+  font-family: var(--font-geist-serif), serif;
+  font-size: clamp(1.625rem, 3.2vw, 2.125rem);
+  line-height: 1.12;
   font-weight: 400;
+  letter-spacing: -0.035em;
 }
+
+.text-display {
+  font-family: var(--font-geist-serif), serif;
+  font-size: clamp(2.875rem, 7vw, 6.75rem);
+  line-height: 0.96;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+.text-title {
+  font-family: var(--font-geist-serif), serif;
+  font-size: 1.375rem;
+  line-height: 1.15;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
+
+::selection { color: var(--background); background: var(--color-500); }
 
 /* ─────────────────────────────────────────────
    UTILITIES & ANIMATIONS
@@ -209,6 +185,15 @@
 
 ::view-transition-new(root) {
   clip-path: url(#theme-pixel-clip);
+}
+
+::view-transition {
+  background: var(--ink);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  transform-origin: var(--vt-x, 50%) var(--vt-y, 50%);
 }
 
 /* ── Coded product-UI demos (components/demos) ──────────────────────────────
@@ -240,10 +225,8 @@
   from { opacity: 0; transform: scale(0.985); }
   to   { opacity: 1; transform: none; }
 }
-.demo-viewport {
-  max-width: 100%;
-  animation: demo-viewport-in 300ms ease-out both;
-}
+.demo-viewport { max-width: 100%; }
+.demo-viewport[data-switched] { animation: demo-viewport-in 300ms ease-out both; }
 
 /* The enlarged demo's scrubber: a hairline track, filled up to the thumb by
    `--p`, which the controls write every frame. */
@@ -288,30 +271,14 @@
 .demo-drawer { transition: transform var(--demo-drawer-ms, 380ms) cubic-bezier(.32, .72, 0, 1); }
 .demo-scrim  { transition: opacity 280ms ease-out; }
 
-/* The preview scrolling once the cursor has come to rest on it, so the whole
-   email gets read rather than just its hero. A transition rather than an
-   animation: the delay is the beat between the pointer landing and the reader
-   starting, and it runs backwards on its own when the drawer closes. The
-   distance is measured at runtime and applied inline. */
-.demo-email-scroll { transition: transform 1500ms cubic-bezier(.4, 0, .2, 1) 320ms; }
-
 /* The automations grid easing down while the cursor rests in it, and back up on
-   its own when the pointer returns to the coach-mark. Same rule as the email
-   preview above: a page only moves under a pointer that is on it. */
+   its own when the pointer returns to the coach-mark. A page only moves under
+   a pointer that is on it. */
 .demo-grid-scroll { transition: transform 900ms cubic-bezier(.4, 0, .2, 1) 240ms; }
 
 /* The generating bar on the beat before the walkthrough starts. It fills in
    steps rather than sweeping, because each step is one thing finishing. */
 .demo-progress { transition: width 560ms cubic-bezier(.4, 0, .2, 1); }
-
-/* One step's preview arriving. Slower and travelling further
-   than `demo-screen-in`, because a screen replaces what was there and this
-   arrives into an empty box: the distance is what says the box was waiting. */
-@keyframes demo-harvest-in {
-  from { opacity: 0; transform: translateY(14px); }
-  to   { opacity: 1; transform: none; }
-}
-.demo-harvest-in { animation: demo-harvest-in 420ms cubic-bezier(.2, .7, .3, 1) both; }
 
 /* The ring on the screen before the walkthrough, while the content is written. */
 @keyframes demo-spin { to { transform: rotate(360deg); } }
@@ -344,29 +311,70 @@
 }
 .demo-confetti { animation: demo-confetti var(--fall, 1.9s) cubic-bezier(.15, .7, .35, 1) var(--delay, 0s) both; }
 
-/* Home card: the screen lifts a little while the row is hovered. Driven by the
-   same React state that starts the walkthrough, so the two cannot desync. It
-   grows from the bottom edge it already sits on, which keeps the beige margin
-   above it open (16px at rest, ~7px lifted) instead of closing it. */
-.demo-lift {
-  transform-origin: bottom center;
-  transition: transform 400ms ease-in-out;
-}
-.demo-lift[data-lift='true'] { transform: scale(1.03); }
-
 @media (prefers-reduced-motion: reduce) {
   .demo-caret       { animation: none; opacity: 1; }
   .demo-spin        { animation: none; }
   /* The preview keeps its picture and loses only the travel. */
-  .demo-harvest-in  { animation: none; }
   .demo-confetti    { animation: none; opacity: 0; }
   .demo-screen-in,
   .demo-grid-scroll,
   .demo-progress,
-  .demo-email-scroll { transition: none; }
   .demo-viewport     { animation: none; }
   .demo-drawer,
   .demo-scrim        { transition: none; }
-  .demo-lift,
-  .demo-lift[data-lift='true'] { transform: none; transition: none; }
 }
+
+@keyframes line-lift { from { transform: translateY(120%); } to { transform: translateY(0); } }
+
+.lift-line { display: block; overflow: clip; overflow-clip-margin: .12em; }
+.lift-line > span { display: block; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-arrive .lift-line > span { animation: line-lift .92s cubic-bezier(.22,.68,.18,1) 40ms backwards; }
+  .hero-arrive .lift-line + .lift-line > span { animation-delay: .15s; }
+
+  .reveal:not([data-in-view='true']) { opacity: 0; translate: 0 16px; }
+  .reveal[data-in-view='true'] { transition: opacity .66s cubic-bezier(.28,.08,.2,1), translate .76s var(--ease-reveal); }
+  .reveal:not([data-in-view='true']) .reveal-media { transform: scale(1.06); }
+  .reveal[data-in-view='true'] .reveal-media { transition: transform 1.25s cubic-bezier(.2,.64,.18,1); }
+}
+
+.glass {
+  background: rgba(255, 255, 255, .55);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 4px 16px rgba(18, 18, 18, .06), 0 0 0 1px rgba(0, 0, 0, .05);
+}
+.dark .glass {
+  background: rgba(30, 30, 27, .6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 4px 16px rgba(0, 0, 0, .3), 0 0 0 1px rgba(255, 255, 255, .06);
+}
+
+
+.screen-zoom { transition: scale .9s var(--ease-out-soft); }
+.frame-hover:has(button[aria-label^='Enlarge']:is(:hover, :focus-visible)) .screen-zoom,
+a.frame-hover:is(:hover, :focus-visible) .screen-zoom { scale: 1.025; transition-delay: .08s; }
+@media (prefers-reduced-motion: reduce) { .screen-zoom { transition: none; scale: none !important; } }
+
+.lens-cursor { position: fixed; left: -24px; top: -24px; width: 48px; height: 48px; display: none; place-items: center; pointer-events: none; z-index: 60; color: #fff; will-change: transform; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .lens-cursor { display: grid; }
+}
+.lens-cursor .lens { position: absolute; inset: 0; border-radius: 50%; backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); background: linear-gradient(145deg, #ffffff35, #ffffff0a 70%), #14141285; box-shadow: inset 0 0 0 1px #ffffff42, inset 0 1px 1px #ffffff36, 0 4px 16px #0002; opacity: 0; transform: scale(.44); transition: opacity .24s ease-out, transform .32s cubic-bezier(.35,0,.2,1); }
+.lens-cursor svg { position: relative; width: 22px; opacity: 0; transform: scale(.65); transition: opacity .14s ease-out, transform .24s ease-out; }
+.lens-cursor path { transition: translate .26s; }
+.lens-cursor path:first-child { translate: -3px 3px; }
+.lens-cursor path:last-child { translate: 3px -3px; }
+.lens-cursor[data-on='true'] .lens { opacity: 1; transform: scale(1); transition: opacity .22s, transform .5s cubic-bezier(.18,.8,.18,1); }
+.lens-cursor[data-on='true'] svg { opacity: 1; transform: scale(1); transition: opacity .18s, transform .4s cubic-bezier(.2,.7,.2,1); }
+.lens-cursor[data-on='true'] path { translate: 0; transition: translate .48s cubic-bezier(.16,.76,.2,1) 35ms; }
+.lens-cursor[data-pressed='true'] .lens { transform: scale(.86); transition-duration: .12s; }
+
+.round-btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #fff; background: #ffffff19; transition: background .25s, scale .25s; }
+.round-btn:hover { background: #ffffff30; }
+.round-btn:active { scale: .92; }
+.round-btn svg { transition: translate .35s, rotate .35s; }
+.round-btn[data-dir='prev']:hover svg { translate: -2px; }
+.round-btn[data-dir='next']:hover svg { translate: 2px; }
+.round-btn[data-dir='close']:hover svg { rotate: 90deg; }
+.round-btn:focus-visible { outline: 1px solid #fff; outline-offset: -4px; }

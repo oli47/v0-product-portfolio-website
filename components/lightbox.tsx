@@ -1,7 +1,8 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react'
+import { animate } from 'motion'
 import { createPortal } from 'react-dom'
 import { getLenis } from '@/components/smooth-scroll'
 
@@ -17,10 +18,64 @@ interface LightboxProps {
    *  gets the dialog and its chrome but none of the zoom, pan or gallery: those
    *  exist to get past a bitmap's resolution, and a demo has none to get past. */
   children?: React.ReactNode
+  origin?: DOMRect | null
 }
 
-export function Lightbox({ src, alt = '', onClose, images, startIndex = 0, children }: LightboxProps) {
-  const closeRef = useRef<HTMLButtonElement>(null)
+const ZOOM_EASE = [0.22, 0.8, 0.2, 1] as const
+const ZOOM_S = 0.62
+
+export function Lightbox({ src, alt = '', onClose: close, images, startIndex = 0, children, origin: flipOrigin }: LightboxProps) {
+  const shadeRef = useRef<HTMLDivElement>(null)
+  const flipRef = useRef<HTMLDivElement>(null)
+  const chromeRefs = useRef<HTMLElement[]>([])
+  const closing = useRef(false)
+  const reduced = useRef(false)
+
+  const flipFrom = useCallback(() => {
+    const el = flipRef.current
+    if (!el || !flipOrigin) return null
+    const box = el.getBoundingClientRect()
+    const target = el.querySelector<HTMLElement>('[data-flip-target]') ?? el
+    const r = target.getBoundingClientRect()
+    if (!r.width) return null
+    const scale = flipOrigin.width / r.width
+    const tx = flipOrigin.left - box.left - (r.left - box.left) * scale
+    const ty = flipOrigin.top - box.top - (r.top - box.top) * scale
+    return `translate(${tx}px, ${ty}px) scale(${scale})`
+  }, [flipOrigin])
+
+  useLayoutEffect(() => {
+    reduced.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const shade = shadeRef.current
+    const el = flipRef.current
+    const chrome = [...chromeRefs.current.filter(Boolean), ...(el?.querySelectorAll<HTMLElement>('[data-lightbox-chrome]') ?? [])]
+    if (reduced.current) return
+    chrome.forEach((c) => { c.style.opacity = '0' })
+    if (shade) animate(shade, { opacity: [0, 1] }, { duration: ZOOM_S, ease: ZOOM_EASE })
+    const from = flipFrom()
+    if (el && from) animate(el, { transform: [from, 'translate(0px, 0px) scale(1)'] }, { duration: ZOOM_S, ease: ZOOM_EASE })
+    else if (el) animate(el, { opacity: [0, 1], transform: ['scale(0.97)', 'scale(1)'] }, { duration: 0.4, ease: ZOOM_EASE })
+    if (chrome.length) animate(chrome, { opacity: [0, 1] }, { duration: 0.3, delay: 0.32 })
+  }, [flipFrom])
+
+  const onClose = useCallback(() => {
+    if (closing.current) return
+    closing.current = true
+    const shade = shadeRef.current
+    const el = flipRef.current
+    const chrome = [...chromeRefs.current.filter(Boolean), ...(el?.querySelectorAll<HTMLElement>('[data-lightbox-chrome]') ?? [])]
+    if (reduced.current || !el) { close(); return }
+    if (chrome.length) animate(chrome, { opacity: 0 }, { duration: 0.12 })
+    if (shade) animate(shade, { opacity: 0 }, { duration: ZOOM_S * 0.85, ease: ZOOM_EASE })
+    el.style.transform = 'none'
+    const to = flipFrom()
+    const run = to
+      ? animate(el, { transform: ['translate(0px, 0px) scale(1)', to] }, { duration: ZOOM_S * 0.85, ease: ZOOM_EASE })
+      : animate(el, { opacity: 0, transform: 'scale(0.97)' }, { duration: 0.25 })
+    run.then(close)
+  }, [close, flipFrom])
+
+  const closeRef = useRef<HTMLButtonElement | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
   const [current, setCurrent] = useState(startIndex)
@@ -163,15 +218,13 @@ export function Lightbox({ src, alt = '', onClose, images, startIndex = 0, child
   const ArrowBtn = ({ direction, onClick }: { direction: 'prev' | 'next'; onClick: () => void }) => (
     <button
       type="button"
+      data-dir={direction}
       aria-label={direction === 'prev' ? 'Previous image' : 'Next image'}
       onClick={(e) => { e.stopPropagation(); onClick() }}
-      className="w-8 h-8 flex items-center justify-center rounded-[2px] bg-[var(--color-000)]/80 text-[var(--color-400)] transition-all duration-300 hover:bg-[var(--color-000)] hover:text-[var(--color-500)]"
+      className="round-btn"
     >
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style={{ stroke: 'currentColor' }}>
-        {direction === 'prev'
-          ? <path d="M10 3L5 8l5 5" strokeWidth="2" strokeLinecap="square" strokeLinejoin="miter" />
-          : <path d="M6 3l5 5-5 5" strokeWidth="2" strokeLinecap="square" strokeLinejoin="miter" />
-        }
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" style={direction === 'prev' ? { transform: 'rotate(180deg)' } : undefined}>
+        <path d="M3 12h17M13 5l7 7-7 7" />
       </svg>
     </button>
   )
@@ -184,13 +237,14 @@ export function Lightbox({ src, alt = '', onClose, images, startIndex = 0, child
     // click on the demo or its controls is kept.
     <div
       onClick={(e) => { if (e.target !== e.currentTarget) e.stopPropagation() }}
-      className="overflow-hidden rounded-sm cursor-default"
+      className="cursor-default"
     >
       {children}
     </div>
   ) : activeSrc ? (
     <div
       ref={containerRef}
+      data-flip-target
       onClick={handleImageClick}
       className={`overflow-hidden rounded-sm select-none ${zoomed ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'}`}
     >
@@ -222,42 +276,46 @@ export function Lightbox({ src, alt = '', onClose, images, startIndex = 0, child
       role="dialog"
       aria-modal="true"
       aria-label={alt || 'Image'}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm cursor-zoom-out"
+      className="fixed inset-0 z-50 flex items-center justify-center cursor-zoom-out"
       onClick={zoomed ? () => setZoomed(false) : onClose}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      {/* Close button */}
+      <div ref={shadeRef} aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[var(--shade)] backdrop-blur-[32px]" />
+
       <button
-        ref={closeRef}
+        ref={(el) => { closeRef.current = el; if (el) chromeRefs.current[0] = el }}
         onClick={(e) => { e.stopPropagation(); onClose() }}
         aria-label="Close lightbox"
-        // The backdrop is the same dark in both themes, so this takes the
-        // overlay tokens rather than the page's, which would go near-black here.
-        className="absolute top-4 right-4 sm:top-6 sm:right-8 z-30 min-h-[2.75rem] px-2 flex items-center text-eyebrow text-[var(--on-overlay-muted)] hover:text-[var(--on-overlay)] transition-colors duration-[400ms] ease-in-out focus:outline-none focus-visible:text-[var(--on-overlay)]"
+        data-dir="close"
+        className="round-btn absolute top-[clamp(10px,1.5vw,22px)] right-[clamp(10px,1.5vw,22px)] z-30"
       >
-        Close ✕
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
       </button>
 
       {/* Scrolls rather than clips: a demo's height comes from its own aspect
           ratio, so a tall one can outgrow a short viewport. */}
-      <div data-lenis-prevent className="flex flex-col items-center gap-4 w-full max-w-[120rem] px-4 sm:px-6 py-4 max-h-full overflow-y-auto">
+      <div data-lenis-prevent className={`relative flex flex-col items-center gap-4 w-full max-h-full overflow-y-auto ${children ? 'px-3 sm:px-16 py-3' : 'max-w-[120rem] px-4 sm:px-6 py-4'}`}>
         {/* Content row: on desktop arrows flank it, on mobile it stands alone */}
         <div className="flex items-center gap-4 w-full">
           {/* Left arrow — desktop only */}
-          <div className="hidden sm:block shrink-0">
-            {gallery && !zoomed ? <ArrowBtn direction="prev" onClick={goPrev} /> : <div className="w-8" />}
-          </div>
+          {!children && (
+            <div className="hidden sm:block shrink-0">
+              {gallery && !zoomed ? <ArrowBtn direction="prev" onClick={goPrev} /> : <div className="w-11" />}
+            </div>
+          )}
 
           {/* Content — single element shared by both layouts */}
-          <div className="flex-1 min-w-0">
+          <div ref={flipRef} className="flex-1 min-w-0 origin-top-left will-change-transform">
             {contentEl}
           </div>
 
           {/* Right arrow — desktop only */}
-          <div className="hidden sm:block shrink-0">
-            {gallery && !zoomed ? <ArrowBtn direction="next" onClick={goNext} /> : <div className="w-8" />}
-          </div>
+          {!children && (
+            <div className="hidden sm:block shrink-0">
+              {gallery && !zoomed ? <ArrowBtn direction="next" onClick={goNext} /> : <div className="w-11" />}
+            </div>
+          )}
         </div>
 
         {/* Navigation below image */}
