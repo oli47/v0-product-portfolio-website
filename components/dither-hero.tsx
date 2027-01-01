@@ -27,7 +27,11 @@ export function DitherHero({ children }: { children: React.ReactNode }) {
     const stage = canvas.parentElement as HTMLElement
     const mouse = { x: -1, y: -1, tx: -1, ty: -1, a: 0, ta: 0 }
 
-    const resize = () => { dither.resize(section.clientWidth, section.clientHeight) }
+    let height = 1
+    const resize = () => {
+      height = section.clientHeight || 1
+      dither.resize(section.clientWidth, height)
+    }
 
     const draw = (time: number) => {
       mouse.x += (mouse.tx - mouse.x) * 0.08
@@ -36,23 +40,33 @@ export function DitherHero({ children }: { children: React.ReactNode }) {
       dither.draw(time, progress, [mouse.x, mouse.y, mouse.a])
     }
 
+    let applied = -1
     const applyScroll = () => {
-      const h = section.clientHeight || 1
-      progress = Math.min(1, Math.max(0, window.scrollY / h))
-      content.style.opacity = String(Math.max(0, 1 - progress * 1.6))
-      content.style.filter = progress > 0.01 ? `blur(${(progress * 8).toFixed(1)}px)` : 'none'
-      content.style.transform = `translate3d(0, ${(progress * -60).toFixed(1)}px, 0)`
-      stage.style.transform = `scale(${(1 + progress * 0.08).toFixed(4)})`
+      progress = Math.min(1, Math.max(0, window.scrollY / height))
+      const step = Math.round(progress * 400) / 400
+      if (step === applied) return
+      applied = step
+      const opacity = Math.max(0, 1 - step * 1.6)
+      const blur = Math.round(step * 16) / 2
+      content.style.visibility = opacity ? '' : 'hidden'
+      content.style.opacity = String(opacity)
+      content.style.filter = blur && opacity ? `blur(${blur}px)` : 'none'
+      content.style.transform = `translate3d(0, ${(step * -60).toFixed(1)}px, 0)`
+      stage.style.transform = `scale(${(1 + step * 0.08).toFixed(4)})`
     }
 
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
+      if (last && now - last < 15) return
       const dt = last ? Math.min(now - last, 50) : 0
       last = now
       if (progress >= 1) return
       clock += dt
       draw(clock)
     }
+    const start = () => { if (!raf && !reduced) { last = 0; raf = requestAnimationFrame(frame) } }
+    const stop = () => { cancelAnimationFrame(raf); raf = 0 }
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()))
 
     resize()
     applyScroll()
@@ -76,14 +90,17 @@ export function DitherHero({ children }: { children: React.ReactNode }) {
     }
     const onResize = () => {
       resize()
+      applied = -1
+      applyScroll()
       draw(clock)
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize)
-    if (!reduced) raf = requestAnimationFrame(frame)
+    io.observe(section)
 
     return () => {
-      cancelAnimationFrame(raf)
+      stop()
+      io.disconnect()
       themeObserver.disconnect()
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)

@@ -186,7 +186,7 @@ export function DemoFrame<M extends StageMetrics>({
     <div
       ref={hostRef}
       aria-hidden
-      className="relative w-full select-none overflow-hidden rounded-[0.125rem] bg-white"
+      className="relative w-full select-none overflow-hidden rounded-[0.125rem] bg-white [contain:layout_paint]"
       style={{ aspectRatio: `${m.stageW} / ${m.stageH}` }}
     >
       <TargetRegistry>

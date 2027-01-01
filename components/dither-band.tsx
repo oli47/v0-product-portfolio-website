@@ -20,10 +20,11 @@ export function DitherBand({ className = '' }: { className?: string }) {
     let raf = 0
 
     const frame = (now: number) => {
+      raf = requestAnimationFrame(frame)
+      if (last && now - last < 15) return
       clock += last ? Math.min(now - last, 50) : 0
       last = now
       dither.draw(clock)
-      raf = requestAnimationFrame(frame)
     }
     const start = () => { if (!raf && !reduced) { last = 0; raf = requestAnimationFrame(frame) } }
     const stop = () => { cancelAnimationFrame(raf); raf = 0 }
