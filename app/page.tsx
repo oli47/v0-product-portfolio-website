@@ -49,7 +49,7 @@ const EXPERIENCE = [
     logo: '/logos/logois.png',
     company: 'Inventive Software',
     companySlug: '/Inventive Software',
-    url: 'https://inventivesoftwarellc.com/',
+    url: undefined,
     role: 'Junior UX/UI Designer',
     from: 'Jan 2019',
     to: 'Jun 2019',
@@ -275,14 +275,18 @@ export default function Home() {
                       <span className="text-body-2 text-[var(--color-500)] whitespace-nowrap">
                         {job.role}
                       </span>
-                      <a
-                        href={job.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-body-2 text-[var(--color-300)] hover:text-[var(--accent)] transition-colors duration-[400ms] ease-in-out whitespace-nowrap"
-                      >
-                        {job.companySlug}
-                      </a>
+                      {job.url ? (
+                        <a
+                          href={job.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-body-2 text-[var(--color-300)] hover:text-[var(--accent)] transition-colors duration-[400ms] ease-in-out whitespace-nowrap"
+                        >
+                          {job.companySlug}
+                        </a>
+                      ) : (
+                        <span className="text-body-2 text-[var(--color-300)] whitespace-nowrap">{job.companySlug}</span>
+                      )}
                     </div>
                     <span className="text-body-2 tabular-nums text-[var(--color-300)] whitespace-nowrap">
                       {job.from} – {job.to}
