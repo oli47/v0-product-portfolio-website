@@ -4,104 +4,117 @@
 <meta charset="utf-8">
 <title>Olaf Otrząsek, Senior Product Designer</title>
 <style>
-  /* Fonts and tokens mirror the portfolio: app/globals.css and app/layout.tsx */
-  @font-face { font-family: 'DM Sans'; src: url('assets/dmsans-400.ttf') format('truetype'); font-weight: 400; }
-  @font-face { font-family: 'DM Sans'; src: url('assets/dmsans-600.ttf') format('truetype'); font-weight: 600; }
-  @font-face { font-family: 'PPMondwest'; src: url('assets/ppmondwest-regular.woff2') format('woff2'); font-weight: 400; }
-  @font-face { font-family: 'PPNeueBit'; src: url('assets/ppneuebit-bold.woff2') format('woff2'); font-weight: 700; }
+  @font-face { font-family: 'Geist'; src: url('assets/Geist-Regular.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: 'Geist'; src: url('assets/Geist-Medium.woff2') format('woff2'); font-weight: 500; }
+  @font-face { font-family: 'Geist Serif'; src: url('assets/GeistSerif-Regular.woff2') format('woff2'); font-weight: 400; }
 
   :root {
     --accent:    #B84A12;
-    --color-500: #1A1714;
-    --color-300: #544D45;
-    --color-200: #B5A990;
-    --color-100: #E8E0D0;
-    --color-000: #F2EDE3;
-    --white:     #FAF7F2;
+    --accent-2:  #F86A14;
+    --tint:      #FFF1E6;
+    --color-500: #141412;
+    --text:      #3A3A36;
+    --color-300: #565652;
+    --color-200: #A3A39E;
+    --color-100: #E4E3DE;
+    --color-000: #EFEEEA;
+    --white:     #FAFAF8;
   }
 
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; margin: 0; padding: 0; hyphens: none; }
   html { background: var(--white); }
   body {
+    position: relative; overflow: hidden;
     zoom: 0.8;
-    width: calc(210mm / 0.8); min-height: calc(297mm / 0.8);
-    padding: 52px 64px 40px;
-    background: var(--white); color: var(--color-500);
-    font-family: 'DM Sans', sans-serif;
-    font-size: 15px; line-height: 24px; font-weight: 400;
+    width: calc(210mm / 0.8); height: calc(297mm / 0.8);
+    padding: 116px 60px 40px;
+    background: var(--white); color: var(--text);
+    font-family: 'Geist', sans-serif;
+    font-size: 15px; line-height: 24px; font-weight: 400; letter-spacing: -0.011em;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
   p, li { text-wrap: pretty; }
   a { color: inherit; text-decoration: none; }
-  b { font-weight: 600; }
+  b { font-weight: 500; color: var(--color-500); }
 
-  /* text-eyebrow */
-  .eyebrow {
-    font-family: 'PPNeueBit', monospace; font-weight: 700;
-    font-size: 17px; line-height: 24px; text-transform: uppercase; letter-spacing: 0;
-    color: var(--color-300);
-  }
+  #band { position: absolute; left: 0; top: 0; width: 100%; height: 96px; }
+
+  .muted { color: var(--color-300); }
   .nw { white-space: nowrap; }
-  .u { text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--color-100); }
-  .icon { display: inline-block; width: 14px; height: 14px; vertical-align: middle; margin: -2px 4px 0 0; }
+  .link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent); }
 
-  h1 { font-family: 'PPMondwest', serif; font-weight: 400; font-size: 34px; line-height: 1.2; }
-  .title { margin-top: 2px; }
-  .summary { margin-top: 14px; }
-  .contact { margin-top: 10px; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+  h1 { font-family: 'Geist Serif', serif; font-weight: 400; color: var(--color-500); font-size: 46px; line-height: 1; letter-spacing: -0.04em; }
+  .title { margin-top: 8px; color: var(--accent); font-weight: 500; }
+  .contact { margin-top: 0; list-style: none; display: grid; grid-template-columns: auto auto; gap: 4px 20px; color: var(--color-500); }
+  .contact li { padding: 0; margin: 0; display: flex; align-items: center; gap: 6px; }
+  .contact svg { flex: none; width: 14px; height: 14px; color: var(--accent); }
+  .summary { margin-top: 28px; }
 
-  /* SectionBadge */
-  .badge { display: inline-block; padding: 6px 0; margin: 30px 0 18px; border-bottom: 1px solid var(--accent); }
+  section { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 0 20px; margin-top: 32px; padding-top: 22px; border-top: 1px solid var(--color-100); }
+  h2 { align-self: start; display: flex; align-items: center; gap: 8px; font-family: 'Geist Serif', serif; font-weight: 400; color: var(--color-500); font-size: 20px; line-height: 28px; letter-spacing: -0.03em; }
+  h2::before { content: ''; flex: none; width: 6px; height: 6px; background: var(--accent); }
 
-  .job + .job { margin-top: 28px; }
-  .row { display: flex; align-items: center; gap: 12px; }
+  .job + .job { margin-top: 26px; }
+  .row { display: flex; align-items: center; gap: 10px; }
   .logo {
-    flex: none; width: 36px; height: 36px; padding: 4px;
+    flex: none; width: 28px; height: 28px; padding: 3px;
     display: flex; align-items: center; justify-content: center;
     border: 1px solid var(--color-100); background: var(--color-000); border-radius: 2px;
   }
-  .logo img { width: 26px; height: 26px; object-fit: contain; border-radius: 2px; }
+  .logo img { width: 20px; height: 20px; object-fit: contain; border-radius: 2px; }
   .head { flex: 1; min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  .date { white-space: nowrap; }
-  .body { margin: 0 0 0 48px; }
-  .ctx { color: var(--color-300); }
-  ul { margin: 2px 0 0 18px; }
-  li { padding-left: 2px; }
-  li + li { margin-top: 2px; }
-  li::marker { color: var(--color-200); }
+  .role { font-weight: 500; color: var(--color-500); }
+  .date { white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--color-300); }
+  .body { margin-top: 6px; }
+  ul { list-style: none; margin-top: 4px; }
+  .body li { padding-left: 16px; background: linear-gradient(var(--accent-2), var(--accent-2)) no-repeat 2px 10px / 4px 4px; }
+  .body li + li { margin-top: 5px; }
 
-  .rows p { display: flex; gap: 12px; }
+  .rows p { padding-left: 100px; text-indent: -100px; }
   .rows p + p { margin-top: 4px; }
-  .rows .eyebrow { flex: none; width: 96px; }
+  .rows .label { display: inline-block; width: 100px; text-indent: 0; font-size: 13px; color: var(--color-300); }
 </style>
 </head>
 <body>
 
-<h1>Olaf Otrząsek</h1>
-<p class="eyebrow title">Senior Product Designer</p>
+<canvas id="band" aria-hidden="true"></canvas>
+
+<header>
+  <div>
+    <h1>Olaf Otrząsek</h1>
+    <p class="title">Senior Product Designer</p>
+  </div>
+  <ul class="contact">
+    <li><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 2h12v12h-2V5.5L8.5 17 7 15.5 18.5 4H10zM2 6h6v2H4v12h12v-4h2v6H2z"/></svg><a href="https://www.00laf.com/">00laf.com</a></li>
+    <li><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 8h2v2H6zm2 2h2v2H8zm10-2h-2v2h2zm-2 2h-2v2h2zm-6 2h4v2h-4zM2 6h2v12H2zm18 0h2v12h-2zM4 4h16v2H4zm0 14h16v2H4z"/></svg><a href="mailto:olafotrzasek@gmail.com">olafotrzasek@gmail.com</a></li>
+    <li><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 2h20v20H2zm2 2v16h16V4zm2 4h3v10H6zm0-3h3v2H6zm5 3h3v1h1V8h3v2h1v8h-3v-7h-2v7h-3z"/></svg><a href="https://www.linkedin.com/in/olafotrzasek/">linkedin.com/in/olafotrzasek</a></li>
+    <li><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 1h5v2H4zm5 2h2v4H9zM7 7h2v4H7zm-3 5h2v2H4zM2 3h2v9H2zm7 8h2v2H9zm2 2h2v2h-2zm2 2h4v2h-4zm4-2h4v2h-4zm4 2h2v5h-2zM6 14h2v2H6zm2 2h2v2H8zm2 2h2v2h-2zm2 2h9v2h-9z"/></svg><a href="tel:+48732188613">+48 732 188 613</a></li>
+  </ul>
+</header>
 
 <p class="summary">I just like making things better, and I’ve been doing it as a <b>product designer for over 7 years</b>. I find opportunities by digging into data and talking to people, and for the past year I’ve shipped them with Claude Code. Since edrone had no PMs, I also took on that role, so I covered the product from vision to launch.</p>
 
-<p class="contact">Check <a href="https://www.00laf.com/"><b class="u">my portfolio right here</b></a>, and get in touch at <a href="mailto:olafotrzasek@gmail.com"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 8h2v2H6zm2 2h2v2H8zm10-2h-2v2h2zm-2 2h-2v2h2zm-6 2h4v2h-4zM2 6h2v12H2zm18 0h2v12h-2zM4 4h16v2H4zm0 14h16v2H4z"/></svg><b class="u">olafotrzasek@gmail.com</b></a>, <a href="tel:+48732188613"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 1h5v2H4zm5 2h2v4H9zM7 7h2v4H7zm-3 5h2v2H4zM2 3h2v9H2zm7 8h2v2H9zm2 2h2v2h-2zm2 2h4v2h-4zm4-2h4v2h-4zm4 2h2v5h-2zM6 14h2v2H6zm2 2h2v2H8zm2 2h2v2h-2zm2 2h9v2h-9z"/></svg><b class="u">+48 732 188 613</b></a> or <a href="https://www.linkedin.com/in/olafotrzasek/"><img class="icon" src="assets/linkedin.svg" alt=""><b class="u">LinkedIn</b></a>.</p>
-
-<div class="badge eyebrow">Experience</div>
+<section>
+<h2>Experience</h2>
+<div>
 
 <div class="job">
   <div class="row">
     <div class="logo"><img src="assets/logoedrone.png" alt=""></div>
     <div class="head">
-      <p class="eyebrow">Senior Product Designer &amp; Team Lead <a href="https://edrone.me/">/ edrone</a></p>
-      <p class="eyebrow date">Nov 2022 – Mar 2026</p>
+      <p><span class="role">Senior Product Designer &amp; Team Lead</span> <a class="muted" href="https://edrone.me/">at edrone</a></p>
+      <p class="date">Nov 2022 – Mar 2026</p>
     </div>
   </div>
   <div class="body">
-    <p class="ctx"><span class="nw">AI-powered</span> marketing automation and CRM for <span class="nw">e-commerce</span>, serving 7000+ stores in Poland and Brazil.</p>
+    <p class="muted"><span class="nw">AI-powered</span> B2B SaaS for <span class="nw">e-commerce</span> marketing automation and CRM, serving 7000+ stores in Poland and Brazil.</p>
     <ul>
-      <li>Over my 3.5 years, the product drove <b>ARR from $444k to&nbsp;$1.1M</b> and paying customers <b>from 1300 to&nbsp;2500</b>.</li>
-      <li>Co-owned <b>product strategy</b> and rebuilt the whole product over 2 years to introduce the <b><a href="https://www.00laf.com/projects/freemium-activation"><span class="u">first <span class="nw">product-led</span> channel</span></a></b> after ten years of <span class="nw">sales-led</span> growth, reaching <b>5050&nbsp;stores&nbsp;in&nbsp;11&nbsp;months</b> with <b>7.8%&nbsp;converting&nbsp;to&nbsp;paid</b>.</li>
+      <li>Over my 3.5 years, the product drove <b>ARR from $444k <span class="nw">to $1.1M</span></b> and paying customers <b>from 1300 <span class="nw">to 2500</span></b>.</li>
+      <li>Co-owned <b>product strategy</b> and rebuilt the whole product over 2 years to introduce the <b><a href="https://www.00laf.com/projects/freemium-activation"><span class="link nw">first product-led channel</span></a></b> after ten years of <span class="nw">sales-led</span> growth, reaching <b><span class="nw">5050 stores in 11 months</span></b> with <b><span class="nw">7.8% converting to paid</span></b>.</li>
       <li>Led <b>product discovery</b> based on user interviews and data analysis in Amplitude and Tableau.</li>
-      <li><b>AI</b> turned me into a designer who <b>ships code</b>, whether redesigning <b><a href="https://www.00laf.com/projects/signup-redesign"><span class="u">signup&nbsp;in&nbsp;5&nbsp;hours</span></a></b> with Codex to increase conversion by 200%, or building a <b><span class="nw">UX-audit</span> agent</b> that walks flows as user personas to examine their journeys.</li>
+      <li><b>AI</b> turned me into a designer who <b>ships code</b>, whether redesigning <b><a href="https://www.00laf.com/projects/signup-redesign"><span class="link"><span class="nw">signup in 5 hours</span></span></a></b> with Codex to increase conversion by 200%, or building a <b><span class="nw">UX-audit</span> agent</b> that walks flows as user personas to examine their journeys.</li>
       <li>Built the <b>design system</b> from scratch, with <b>50+ Storybook components</b> built to accessibility standards and interactive prototypes as specs. Two years later, Codex could build from it directly.</li>
       <li>Recruited and led the <b>multidisciplinary design team</b>, growing it <b>from solo to four</b>.</li>
     </ul>
@@ -112,12 +125,12 @@
   <div class="row">
     <div class="logo"><img src="assets/logodeepsolver.png" alt=""></div>
     <div class="head">
-      <p class="eyebrow">Product Designer <a href="https://deepsolver.com/">/ Deepsolver</a></p>
-      <p class="eyebrow date">Nov 2020 – Oct 2022</p>
+      <p><span class="role">Product Designer</span> <a class="muted" href="https://deepsolver.com/">at Deepsolver</a></p>
+      <p class="date">Nov 2020 – Oct 2022</p>
     </div>
   </div>
   <div class="body">
-    <p><b>Sole product designer</b> on Deepsolver and <a href="https://www.00laf.com/projects/plo-genius"><span class="u">PLO Genius</span></a>, two <b>startup</b> products <b>built from zero</b> across research, UX and UI. Four years on, PLO Genius, the first PLO solver to run in a browser, has <b>120+ paying subscribers</b> and <b>10+&nbsp;platforms</b> licensing the engine, its main revenue channel.</p>
+    <p><b>Sole product designer</b> on Deepsolver and <a href="https://www.00laf.com/projects/plo-genius"><span class="link">PLO Genius</span></a>, two <b>startup</b> products <b>built from zero</b> across research, UX and UI. Four years on, PLO Genius, the first PLO solver to run in a browser, has <b>120+ paying subscribers</b> and <b><span class="nw">10+ platforms</span></b> licensing the engine, its main revenue channel.</p>
   </div>
 </div>
 
@@ -125,8 +138,8 @@
   <div class="row">
     <div class="logo"><img src="assets/logoeq.png" alt=""></div>
     <div class="head">
-      <p class="eyebrow">UX Designer <a href="https://www.eqsystem.pl/en/">/ eq system</a></p>
-      <p class="eyebrow date">Sep 2019 – Jul 2020</p>
+      <p><span class="role">UX Designer</span> <a class="muted" href="https://www.eqsystem.pl/en/">at eq system</a></p>
+      <p class="date">Sep 2019 – Jul 2020</p>
     </div>
   </div>
   <div class="body">
@@ -138,36 +151,79 @@
   <div class="row">
     <div class="logo"><img src="assets/logois.png" alt=""></div>
     <div class="head">
-      <p class="eyebrow">Junior UX/UI Designer <a href="https://inventivesoftwarellc.com/">/ Inventive Software</a></p>
-      <p class="eyebrow date">Jan 2019 – Jun 2019</p>
+      <p><span class="role">Junior UX/UI Designer</span> <a class="muted" href="https://inventivesoftwarellc.com/">at Inventive Software</a></p>
+      <p class="date">Jan 2019 – Jun 2019</p>
     </div>
   </div>
   <div class="body">
     <p>Designed interfaces for real estate and <span class="nw">e-commerce</span> platforms as my first UX/UI role.</p>
   </div>
 </div>
-
-<div class="badge eyebrow">Skills</div>
-<div class="rows">
-  <p><span class="eyebrow">Product</span><span>Product strategy, Product discovery, User research, Usability testing, <span class="nw">Product-led</span> growth</span></p>
-  <p><span class="eyebrow">Design</span><span>Figma, Prototyping, Design systems, Accessibility (WCAG)</span></p>
-  <p><span class="eyebrow">Tools</span><span>Amplitude, Tableau, Vitally, HTML, CSS, Claude Code, Codex</span></p>
-  <p><span class="eyebrow">Languages</span><span>English C1, Polish native</span></p>
 </div>
+</section>
 
-<div class="badge eyebrow">Education</div>
+<section>
+<h2>Skills</h2>
+<div>
+<div class="rows">
+  <p><span class="label">Product</span>Product strategy, Product discovery, User research, Usability testing, <span class="nw">Product-led</span> growth</p>
+  <p><span class="label">Design</span>Figma, Prototyping, Design systems, Accessibility (WCAG)</p>
+  <p><span class="label">Tools</span>Amplitude, Tableau, Vitally, HTML, CSS, Claude Code, Codex</p>
+  <p><span class="label">Languages</span>English C1, Polish native</p>
+</div>
+</div>
+</section>
+
+<section>
+<h2>Education</h2>
+<div>
 <div class="job">
   <div class="row">
     <div class="logo"><img src="assets/logowsb.png" alt=""></div>
     <div class="head">
-      <p class="eyebrow">Bachelor of Management <a href="https://wsb.edu.pl/en">/ WSB University</a></p>
-      <p class="eyebrow date">2017 – 2020</p>
+      <p><span class="role">Bachelor of Management</span> <a class="muted" href="https://wsb.edu.pl/en">at WSB University</a></p>
+      <p class="date">2017 – 2020</p>
     </div>
   </div>
   <div class="body">
     <p>Business Psychology, focus on consumer behaviour and <span class="nw">decision-making</span>.</p>
   </div>
 </div>
+</div>
+</section>
 
+<script>
+(() => {
+  const c = document.getElementById('band')
+  const S = 2, CELL = 5
+  const w = c.clientWidth, h = c.clientHeight
+  const cols = Math.ceil(w / CELL), rows = Math.ceil(h / CELL)
+  c.width = w * S; c.height = h * S
+  const g = c.getContext('2d')
+  const pal = ['#FAFAF8', '#FFD2AE', '#FF9A52', '#F86A14']
+  const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+  const hash = (x, y) => { let n = (x * 374761393 + y * 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967295 }
+  const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), a = hash(i, j), b = hash(i + 1, j), cc = hash(i, j + 1), d = hash(i + 1, j + 1); return a + (b - a) * u + (cc - a) * v + (a - b - cc + d) * u * v }
+  const fbm = (x, y) => noise(x, y) * 0.55 + noise(x * 2.1 + 17, y * 2.1 + 9) * 0.3 + noise(x * 4.3 + 41, y * 4.3 + 23) * 0.15
+  g.fillStyle = pal[0]; g.fillRect(0, 0, c.width, c.height)
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const px = x * CELL, py = y * CELL
+    const warp = noise(px * 0.0008 + 5, py * 0.0012) * 1.8
+    let v = (fbm(px * 0.0015 + warp + 3.2, py * 0.0022 + warp * 0.6) - 0.3) * 2.6
+    const k = px / w * Math.PI * 2
+    const edge = h * (0.68 + 0.14 * Math.sin(k * 1.1 + 0.8) + 0.06 * Math.sin(k * 2.3 + 2.1))
+    const t = Math.min(1, Math.max(0, (edge - py) / (h * 0.55)))
+    v = (v * 0.8 + 0.3) * t * (2 - t) - (1 - t) * 0.15
+    v = Math.min(1, Math.max(0, v))
+    const sc = v * 3
+    let lvl = Math.floor(sc)
+    if (sc - lvl > (B[(y & 3) * 4 + (x & 3)] + 0.5) / 16) lvl++
+    lvl = Math.min(lvl, 3)
+    if (!lvl) continue
+    g.fillStyle = pal[lvl]
+    g.fillRect(px * S, py * S, (CELL - 1) * S, (CELL - 1) * S)
+  }
+})()
+</script>
 </body>
 </html>
